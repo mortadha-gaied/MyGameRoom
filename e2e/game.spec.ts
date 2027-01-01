@@ -72,7 +72,14 @@ test('public PeerJS connection, third player rejection, locked round, reconnect 
   await host.goto('./')
   await button(host, 'Create Room').click()
   const code = await host.locator('.room-code').innerText({ timeout: 26000 })
-  const invite = baseURL + '?room=' + code
+  await host.bringToFront()
+  await host.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: new URL(baseURL!).origin,
+  })
+  await button(host, 'Copy link').click()
+  await expect(button(host, 'Copied!')).toBeVisible()
+  const invite = await host.evaluate(() => navigator.clipboard.readText())
+  expect(invite).toBe(baseURL + '?room=' + code)
   await guest.goto(invite)
   await expect(guest.locator('input.code')).toHaveValue(code)
   await guest.getByPlaceholder('Player 2').fill('Grace')

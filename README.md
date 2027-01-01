@@ -8,7 +8,7 @@ The app runs entirely in the browser. It uses React, TypeScript, Vite, Tailwind 
 
 ## How to play
 
-1. Tap the player avatar to set an optional nickname. Choose **Create Room** and share the invitation with one friend. Keep the lobby open while they join.
+1. Tap the player avatar to set an optional nickname. Choose **Create Room** and share the invitation with one friend. Keep the lobby open while they join. They can scan the QR code, open the link, or paste the link or code into **Join Room**.
 2. Each player chooses four different digits. A secret or guess can contain a zero after the first position. Confirming a secret locks it for the entire match.
 3. Enter your guess on the keypad. Both players lock guesses before either device sends the digits.
 4. Read the grouped dots separately from the guess. A green dot with a solid center means the digit and position match. An orange dash means the digit belongs elsewhere. A gray ring means it is absent. Dot order gives no positional information.
@@ -66,7 +66,7 @@ To check phones, create a room on Wi-Fi, join via QR from a phone on cellular da
 
 - `src/game/` contains number validation, scoring, AI search, offline rounds and commitments.
 - `src/multiplayer/protocol.ts` validates versioned greetings, control messages and ordered game moves. `match.ts` implements the two symmetric game state machines. `room.ts` handles PeerJS transport, seat reservations, timeouts, heartbeats and recovery.
-- `src/hooks/` coordinates UI state and storage. `src/services/` contains local persistence and the service worker template. The reusable controls, screens, sprites and shared types live in `components/`, `pages/`, `assets/` and `types/` under `src/`.
+- `src/hooks/` coordinates UI state and storage. `src/services/` contains local persistence and the service worker template. `src/utils/` handles invitation links. The reusable controls, screens, sprites and shared types live in `components/`, `pages/`, `assets/` and `types/` under `src/`.
 - `tests/` covers the logic with Vitest. `e2e/` contains the browser scenarios.
 
 The host reserves a random room ID on the public PeerJS signaling service. An invitation includes only the code. An accepted guest holds the second seat for that session. Signaling negotiates the connection. Gameplay travels through an ordered WebRTC data channel. A public STUN endpoint helps discover network addresses. No TURN relay is configured. As with other direct connections, peers may learn network addresses. Share invitations only with trusted players.

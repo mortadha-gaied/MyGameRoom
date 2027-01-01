@@ -3,13 +3,12 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Check, Copy, Link2, Share2, WifiOff } from 'lucide-react'
 import type { Controller } from '../hooks/useGame'
 import type { Network } from '../types/game'
+import { invitationURL } from '../utils/invitation'
 
 export function Lobby({ game, c }: { game: Network; c: Controller }) {
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
-  const url = new URL(location.pathname, location.origin)
-  url.searchParams.set('room', game.code)
-  const invite = url.href
+  const invite = invitationURL(location.href, game.code)
   const { link, reason } = c.status
   const waiting = link === 'waiting' && c.online
   const issue = ['error', 'left', 'retrying'].includes(link) || !c.online

@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { newRoom } from '../multiplayer/match'
 import { roomCode, validCode } from '../multiplayer/protocol'
+import { invitationCode } from '../utils/invitation'
 import { Room, type Status } from '../multiplayer/room'
 import type { Game, Network, Offline } from '../types/game'
 import { offline, playOffline } from '../game/offline'
@@ -9,7 +10,7 @@ import { save, load, record, defaults, initialStats, type Preferences } from '..
 
 export type Panel =
   'profile' | 'settings' | 'help' | 'stats' | 'join' | 'ai' | 'local' | 'leave' | 'install' | null
-const invitation = new URL(location.href).searchParams.get('room')?.toUpperCase()
+const invitation = invitationCode(location.href)
 function restore(): Game | null {
   const saved = load<Game | null>('game', null, true)
   if (invitation && (saved?.mode !== 'online' || saved.code !== invitation)) return null

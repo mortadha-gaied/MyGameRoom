@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { Controller, Panel as PanelName } from '../hooks/useGame'
 import { validCode } from '../multiplayer/protocol'
+import { pastedCode } from '../utils/invitation'
 import { Feedback, Legend } from './Feedback'
 import { Pixel } from '../assets/Pixel'
 import type { Difficulty } from '../game/ai'
@@ -138,6 +139,13 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
                 autoComplete="off"
                 spellCheck={false}
                 autoCapitalize="characters"
+                onPaste={(e) => {
+                  const room = pastedCode(e.clipboardData.getData('text'))
+                  if (room) {
+                    e.preventDefault()
+                    setCode(room)
+                  }
+                }}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               />
             </label>
