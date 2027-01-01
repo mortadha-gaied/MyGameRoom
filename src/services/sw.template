@@ -1,0 +1,22 @@
+const prefix = 'digit-duel-' + self.registration.scope + '-'
+const key = prefix + '__VERSION__'
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(key).then(cache => cache.addAll(__FILES__)))
+})
+self.addEventListener('activate', event => {
+  event.waitUntil((async()=>{
+    for(const id of await caches.keys()) {
+      if(id.startsWith(prefix) && id!==key) await caches.delete(id)
+    }
+    await self.clients.claim()
+  })())
+})
+self.addEventListener('fetch', event=>{
+  const request = event.request
+  if(request.method!=='GET' || !request.url.startsWith(self.registration.scope))return
+  event.respondWith((async()=>{
+    const cache=await caches.open(key)
+    const response=await cache.match(request.mode==='navigate'?'index.html':request,{ignoreVary:true})
+    return response || fetch(request)
+  })())
+})
