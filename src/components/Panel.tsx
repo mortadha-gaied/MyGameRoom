@@ -26,7 +26,7 @@ const titles = {
   ai: 'Play vs AI',
   local: 'Local 2P',
   leave: 'Leave game?',
-  install: 'Install Digit Duel',
+  install: 'Install Game Room',
 }
 export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelName> }) {
   const ref = useRef<HTMLDialogElement>(null)

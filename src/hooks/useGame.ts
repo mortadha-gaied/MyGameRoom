@@ -78,7 +78,7 @@ export function useGame() {
     room.current = null
     accept(null)
     open(null)
-    history.replaceState(null, '', location.pathname)
+    history.replaceState(null, '', '?game=digit')
   }
   function again() {
     if (!game) return
@@ -86,7 +86,7 @@ export function useGame() {
     else start(game.mode, game.difficulty, game.rival)
   }
   useEffect(() => {
-    if (invitation) history.replaceState(null, '', location.pathname)
+    if (invitation) history.replaceState(null, '', '?game=digit')
     if (game?.mode === 'online') runNetwork(game)
     const connected = () => {
       setOnline(true)

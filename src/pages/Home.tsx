@@ -7,6 +7,7 @@ import {
   Sun,
   Moon,
   WifiOff,
+  LayoutGrid,
 } from 'lucide-react'
 import type { Controller } from '../hooks/useGame'
 import { Pixel, Logo } from '../assets/Pixel'
@@ -26,6 +27,9 @@ export function Home({ c }: { c: Controller }) {
           <Pencil size={14} />
         </button>
         <div className="flex tools">
+          <a href="./" className="tool" aria-label="Game menu" title="Game menu">
+            <LayoutGrid />
+          </a>
           <button
             className="tool"
             onClick={() => c.open('stats')}

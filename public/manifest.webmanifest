@@ -1,7 +1,7 @@
 {
-  "name": "Digit Duel",
-  "short_name": "Digit Duel",
-  "description": "Crack the other player's four-digit code.",
+  "name": "Game Room",
+  "short_name": "Game Room",
+  "description": "Digit Duel and Fleet Clash. Play online with friends or offline.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

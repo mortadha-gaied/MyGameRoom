@@ -1,4 +1,4 @@
-name: Test and publish Digit Duel
+name: Test and publish Game Room
 
 on:
   push:

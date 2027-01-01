@@ -11,6 +11,7 @@ test('offline install, input restrictions, settings, AI and pass-and-play', asyn
   context,
 }) => {
   await page.goto('./')
+  await page.getByRole('link', { name: 'Play Digit Duel' }).click()
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -69,7 +70,7 @@ test('public PeerJS connection, third player rejection, locked round, reconnect 
   test.skip(!process.env.LIVE_PEER, 'Opt in to the public signaling service')
   const guest = await browser.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true })
   const late = await browser.newPage()
-  await host.goto('./')
+  await host.goto('?game=digit')
   await button(host, 'Create Room').click()
   const code = await host.locator('.room-code').innerText({ timeout: 26000 })
   await host.bringToFront()
@@ -85,7 +86,7 @@ test('public PeerJS connection, third player rejection, locked round, reconnect 
   await guest.getByPlaceholder('Player 2').fill('Grace')
   await guest.getByRole('dialog').getByRole('button', { name: 'Join Room' }).click()
   await expect(host.getByText('Grace', { exact: true })).toBeVisible({ timeout: 28000 })
-  await late.goto(baseURL!)
+  await late.goto(baseURL! + '?game=digit')
   await button(late, 'Join Room').click()
   await late.locator('input.code').fill(code.toLowerCase())
   await late.getByRole('dialog').getByRole('button', { name: 'Join Room' }).click()

@@ -254,22 +254,22 @@ function valley(mobile, day) {
 }
 for (const small of [true, false]) for (const light of [true, false]) valley(small, light)
 const hero = [
-  '..kkk......kkk..',
-  '..kpakk..kkapk..',
-  '..kpapkkkkpapk..',
-  '.kpaallllllaapk.',
-  '.kpplpppppplppk.',
-  'kppppppppppppppk',
-  'kpkkkkkkkkkkkkpk',
-  'kkddddddddddddkk',
-  'kkddwwddddwwddkk',
-  'kkddwwddddwwddkk',
-  'kkddddddddddddkk',
-  '.kkkkkkkkkkkkkk.',
-  '..kppppppppppk..',
-  '...kkkkkkkkkk...',
+  '................',
+  '...llll..llll...',
+  '..lpppplllpppl..',
+  '.lppppppppppppl.',
+  '.lppkkppppppaap.',
+  '.lppkkppppppaap.',
+  'lpkkkkkkpppppppp',
+  'ppkkkkkkppwwpppp',
+  'ppppkkppppwwpppp',
+  'ppppkkpppppppppp',
+  'ppppppddddpppppp',
+  'pppppd....dppppp',
+  '.pppd......dppp.',
+  '.ddd........ddd.',
 ]
-const pal = { k: '17142e', l: 'f2daff', p: 'aa87fc', a: 'ffb6d9', w: 'fff8d5', d: '352658' }
+const pal = { k: '211847', l: 'd9cdff', p: '9277ff', a: 'ffdb56', w: 'fffaff', d: '6048b0' }
 for (const [name, size, ratio] of [
   ['icon-192', 192, 0.82],
   ['icon-512', 512, 0.82],
