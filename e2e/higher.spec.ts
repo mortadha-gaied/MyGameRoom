@@ -4,7 +4,13 @@ import fr from '../src/locales/fr.json' with { type: 'json' }
 import ar from '../src/locales/ar.json' with { type: 'json' }
 
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
-const choose = (p: Page, lang: string) => p.locator('.language select').first().selectOption(lang)
+const choose = async (p: Page, lang: string) => {
+  const group = p.locator('.language:not(.expanded)')
+  const flag = group.locator('button[lang="' + lang + '"]')
+  await flag.click()
+  await expect(flag).toHaveAttribute('aria-pressed', 'true')
+  await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1)
+}
 async function enter(p: Page, n: string) {
   for (const d of n) await button(p, d).click()
   await p.locator('.keypad .primary').click()
@@ -117,7 +123,19 @@ for (const width of [320, 1280]) {
     const languages = { en, fr, ar }
     for (const game of ['', 'digit', 'higher', 'fleet']) {
       await p.goto(game ? '?game=' + game : './')
+      const flags = p.locator('header .flag-strip img')
+      await expect(flags).toHaveCount(3)
+      await expect
+        .poll(() =>
+          flags.evaluateAll((images) =>
+            images.every((img) => img instanceof HTMLImageElement && img.naturalWidth > 0)
+          )
+        )
+        .toBe(true)
       for (const [locale, d] of Object.entries(languages)) {
+        await expect(p.locator('header .language button[lang="' + locale + '"]')).toHaveAccessibleName(
+          d.language.name
+        )
         await choose(p, locale)
         await expect(p.locator('html')).toHaveAttribute('dir', d.language.direction)
         await expect(p.locator('html')).toHaveAttribute('lang', locale)
@@ -153,7 +171,8 @@ for (const width of [320, 1280]) {
       await fits()
     }
     await button(p, 'Settings').click()
-    await p.locator('dialog select').selectOption('ar')
+    await p.getByRole('dialog').getByRole('button', { name: ar.language.name }).click()
     await expect(p.getByRole('dialog')).toHaveAccessibleName(ar.common.settings)
+    await expect(p.locator('header .language button[lang="ar"]')).toHaveAttribute('aria-pressed', 'true')
   })
 }

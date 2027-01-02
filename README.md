@@ -65,7 +65,7 @@ Solo mode generates a random secret. Local 2P uses handover screens and private 
 
 ## Languages and accessibility
 
-Choose the globe on the game picker, in a game or in Settings. Language changes re-render the current view without restarting the connection or the match. Each browser stores its own preference under `arena-language`. Room messages contain game identifiers and values. The protocol never negotiates an interface language.
+Choose a flag at the top of any game screen or in Settings. The UK flag selects English, the French flag selects French and the Tunisian flag selects Tunisian Arabic. The highlighted flag shows the current language. Switching languages keeps your connection and match in progress. Each browser stores its own preference under `arena-language`. Room messages contain game identifiers and values. The protocol never negotiates an interface language.
 
 - [src/locales/en.json](src/locales/en.json) is the English master.
 - [src/locales/fr.json](src/locales/fr.json) contains the French interface.

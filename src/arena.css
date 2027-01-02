@@ -11,42 +11,101 @@
   font-family: 'Space Grotesk Variable', ArenaArabic, system-ui, sans-serif;
 }
 .language {
+  flex: none;
+  align-self: center;
+  color: var(--ink, var(--txt));
+  --flag-accent: var(--cyan, #b49aff);
+}
+.app.light .language {
+  --flag-accent: #6740c2;
+}
+.flag-strip {
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--line, var(--border));
+  box-shadow: 0 2px 3px #06062125;
+  border-radius: 14px;
+  padding: 3px;
+  gap: 2px;
+}
+.language .flag-strip button {
   display: inline-flex;
-  position: relative;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  min-height: 42px;
-  min-width: 42px;
-  border: 1px solid var(--line, #38647d);
-  border-radius: 13px;
-  background: var(--key, #133559);
+  gap: 7px;
+  background: transparent;
   color: inherit;
-  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 38px;
+  min-width: 42px;
 }
-label.language:not(.expanded) select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  margin: 0;
+.language .flag-strip img {
+  width: 27px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #9995bb60,
+    0 1px 3px #0003;
 }
-.language:focus-within {
-  outline: 2px solid #4bddff;
+.language .flag-strip button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--flag-accent) 22%, var(--panel));
+  border-color: var(--flag-accent);
+  box-shadow: inset 0 0 0 1px var(--flag-accent);
+  color: inherit;
 }
-.language svg {
-  width: 21px;
-  flex: none;
+@media (hover: hover) {
+  .language .flag-strip button[aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--flag-accent) 14%, var(--panel));
+  }
+}
+.language:not(.expanded) button span {
+  display: none;
 }
 .language.expanded {
-  padding: 7px 12px;
   width: 100%;
   font-size: 14px;
+  display: grid;
+  gap: 7px;
 }
-.language.expanded select,
+.language.expanded .flag-strip button {
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding-block: 9px 6px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+@media (min-width: 960px) {
+  header .language .flag-strip button {
+    padding-inline: 11px;
+  }
+  header .language .flag-strip button span {
+    display: inline;
+  }
+}
+@media (max-width: 540px) {
+  .language:not(.expanded) .flag-strip {
+    padding: 2px;
+    gap: 0;
+  }
+  .language:not(.expanded) .flag-strip button {
+    min-width: clamp(32px, 9.6vw, 42px);
+    min-height: 36px;
+  }
+  .language:not(.expanded) .flag-strip img {
+    width: clamp(22px, 6.6vw, 27px);
+  }
+}
+.game-bar > div:first-of-type {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
 .higher-setup select {
   font-size: 16px;
   background: var(--inset, #11274d);
@@ -58,7 +117,6 @@ label.language:not(.expanded) select {
   cursor: pointer;
   margin-inline-start: auto;
 }
-.language option,
 .higher-setup option {
   background: var(--inset, #11274d);
   color: var(--ink, white);
@@ -133,8 +191,7 @@ label.language:not(.expanded) select {
   .home-bar .tools {
     gap: 5px;
   }
-  .home-bar .tool,
-  .home-bar .language {
+  .home-bar .tool {
     min-width: 39px;
     height: 41px;
     min-height: 40px;
@@ -156,6 +213,35 @@ label.language:not(.expanded) select {
   }
   .cover h2 {
     font-size: 22px;
+  }
+}
+@media (max-width: 379px) {
+  .home-bar {
+    left: max(7px, env(safe-area-inset-left));
+    right: max(7px, env(safe-area-inset-right));
+  }
+  .home-bar .tools,
+  .home-bar {
+    gap: 3px;
+  }
+  .home-bar .tool,
+  .hub-nav .tool {
+    min-width: clamp(35px, 10.6vw, 39px);
+    height: 40px;
+  }
+  .hub .brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .hub .brand svg {
+    width: 23px;
+  }
+  .game-bar {
+    font-size: 12px;
+  }
+  .game-bar .close {
+    width: 35px;
+    flex: none;
   }
 }
 .text-logo {

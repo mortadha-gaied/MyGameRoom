@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { Globe2 } from 'lucide-react'
+import uk from './assets/flags/gb.svg'
+import france from './assets/flags/fr.svg'
+import tunisia from './assets/flags/tn.svg'
 
 type Catalog = { language: { name: string; direction: string } }
 type Values = Record<string, string | number>
@@ -59,25 +61,36 @@ export function player(name: string) {
   if (name === 'Player 2') return t('common.p2')
   return name
 }
+const flags: Record<string, string> = { en: uk, fr: france, ar: tunisia }
+const codes = [...new Set([...Object.keys(flags), ...Object.keys(languages)])].filter(
+  (code) => languages[code]
+)
+
 export function Language({ full = false }: { full?: boolean }) {
   const value = useLocale()
+  const label = t('language.select')
   return (
-    <label className={'language ' + (full ? 'expanded' : '')}>
-      <Globe2 aria-hidden="true" />
-      {full && <span>{t('language.select')}</span>}
-      <select
-        aria-label={t('language.select')}
-        value={value}
-        onChange={(e) => changeLanguage(e.target.value)}
-      >
-        {Object.entries(languages)
-          .sort(([a], [b]) => (a === 'en' ? -1 : b === 'en' ? 1 : b.localeCompare(a)))
-          .map(([code, dict]) => (
-            <option key={code} value={code} lang={code} dir={dict.language.direction}>
-              {dict.language.name}
-            </option>
-          ))}
-      </select>
-    </label>
+    <div className={full ? 'language expanded' : 'language'} role="group" aria-label={label}>
+      {full && <strong>{label}</strong>}
+      <div className="flag-strip" dir="ltr">
+        {codes.map((code) => {
+          const { name, direction } = languages[code].language
+          return (
+            <button
+              type="button"
+              key={code}
+              lang={code}
+              title={name}
+              aria-label={name}
+              aria-pressed={code === value}
+              onClick={() => changeLanguage(code)}
+            >
+              {flags[code] ? <img src={flags[code]} alt="" width="27" height="18" /> : <b>{code}</b>}
+              <span dir={direction}>{name}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }

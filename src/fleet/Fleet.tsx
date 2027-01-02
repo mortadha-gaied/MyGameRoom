@@ -334,7 +334,7 @@ export default function Fleet() {
         ) : (
           <a className="fc-link" href="./" aria-label={t('common.menu')}>
             <LayoutGrid />
-            {t('common.games')}
+            <span>{t('common.games')}</span>
           </a>
         )}
         {s ? (
@@ -349,7 +349,9 @@ export default function Fleet() {
         ) : (
           <span className="fc-profile">
             {o.icon ? <Anchor /> : <Ship />}
-            {o.title ? f('admiral', { name: player(c.me) }) : player(c.me)}
+            <span className="truncate">
+              {o.title ? f('admiral', { name: player(c.me) }) : player(c.me)}
+            </span>
           </span>
         )}
         <Language />
