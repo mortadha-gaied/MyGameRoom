@@ -10,6 +10,7 @@ const games = [
   { id: 'fleet', art: 'fleet' },
   { id: 'higher', art: 'higher' },
   { id: 'four', art: 'four' },
+  { id: 'lava', art: 'lava' },
 ]
 export function Brand() {
   return (

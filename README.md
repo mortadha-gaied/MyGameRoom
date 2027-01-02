@@ -1,10 +1,44 @@
 # Duel Arena
 
-[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Higher or Lower](https://mortadha-gaied.github.io/MyGameRoom/?game=higher) · [Four in a Row](https://mortadha-gaied.github.io/MyGameRoom/?game=four) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
+[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Higher or Lower](https://mortadha-gaied.github.io/MyGameRoom/?game=higher) · [Four in a Row](https://mortadha-gaied.github.io/MyGameRoom/?game=four) · [Lava Rescue](https://mortadha-gaied.github.io/MyGameRoom/?game=lava) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
 
-Four browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Both number games also have solo practice. No registration, subscriptions, payment details, API keys or application server are required.
+Five browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Lava Rescue and both number games also have solo practice. No registration, subscriptions, payment details, API keys or application server are required.
 
-Choose a cover in the game menu. Games share your profile. Four in a Row saves its own board theme. Each game has separate match state and stats. Use the grid icon on any game’s home screen to switch games.
+Choose a cover in the game menu. Games share your profile. Four in a Row and Lava Rescue save their own cosmetic settings. Each game has separate match state and stats. Use the grid icon on any game’s home screen to switch games.
+
+## Lava Rescue
+
+Rescue a pet by guessing a hidden word. Choose **Solo practice**, **Play vs AI**, **Two on one device** or **Create Room**. To play online, share the invitation link, QR code or room code. Each player can select a different pet, color, accessory and environment. On a phone, tap either player card to view their pet. The paw badge identifies the player using the keyboard. Larger screens show both swings.
+
+The host sets the word language independently of the menu language. Check the shared rules above the secret word entry before locking your word. Choose a suggestion or type a single word. In local play, keep the screen private until you see the handover prompt.
+
+| Preset | Letters | Mistakes allowed |
+| --- | ---: | ---: |
+| Easy | 4–6 | 8 |
+| Normal | 5–9 | 6 |
+| Hard | 7–12 | 5 |
+| Extreme | 8–15 | 4 |
+| Custom | 3–15 | 4–8 |
+
+- Select a letter, then confirm. In a duel, the two guesses resolve together. One hit reveals all matching positions. Each miss costs one life and lowers the swing by one equal step. A confirmed letter cannot be reused.
+- Complete the word or outlast your opponent to win. Two terminal events on the same turn produce a draw, including a solve against a final miss. Draws award no points. A best of 3, 5 or 7 ends when a player has 2, 3 or 4 wins. Both players can continue in the same room.
+- Hints start off in competitive modes. When enabled, each player can remove two unused incorrect letters once per game. An optional 15, 30 or 60 second clock confirms a random unused letter at expiry. A handover starts the receiving player's timer only after they confirm they are ready. Reloading or reconnecting starts a fresh timer.
+- Categories guide human word choices on trust. The device checks the alphabet and length. Solo and computer play require a matching dictionary entry. Widen the range or disable categories if there are no suggestions. The original multilingual list in [bank.ts](src/lava/bank.ts) is dedicated to the public domain under CC0 1.0. It is a compact game vocabulary, not an exhaustive dictionary.
+- Easy AI samples unused letters. Medium weighs language frequencies and visible patterns. Hard groups matching dictionary entries by the positions a guess would reveal, then weighs the information gained and chance of a hit. It falls back to letter frequency when no candidates fit. The solver only receives the rules, length, previous feedback and eliminated letters.
+
+### Spelling and direction
+
+Words are stored in Unicode NFC. Spaces within a word, digits, punctuation and unsupported letters are rejected. The final reveal preserves spelling and case.
+
+- English accepts A through Z irrespective of case.
+- French also accepts accented letters and ligatures. A base-letter guess reveals the accented glyph in its original position. Œ uses O and Æ uses A. Each occupies one slot.
+- Arabic slots and keys run right to left even in an English or French interface. Short vowel marks, tanwin, shadda, sukun and superscript alef stay with the preceding letter and add no slots. أ إ آ ٱ match ا, ؤ matches و, and ئ ى match ي. ة and ء each have a separate key. Tatweel is excluded.
+
+### Art and implementation
+
+The original WebP cover and five painted backgrounds in `public/lava*.webp` were generated for this game. [Pet.tsx](src/lava/Pet.tsx) and [Scene.tsx](src/lava/Scene.tsx) draw layered SVG characters, expressions, swings, pots, liquid and particles. Both an in-game setting and the browser's reduced-motion preference disable movement. Game effects use the shared Web Audio synthesizer. No external asset or dictionary service is needed.
+
+[words.ts](src/lava/words.ts) contains validation and the solver, [engine.ts](src/lava/engine.ts) resolves turns and series, and [online.ts](src/lava/online.ts) plugs into the common transport. [useLava.ts](src/lava/useLava.ts) coordinates interaction, saved state, timers, statistics and reconnection.
 
 ## Four in a Row
 
@@ -104,7 +138,7 @@ Open the Vite URL under `/MyGameRoom/`. Use HTTPS or localhost for Web Crypto, c
 | `npm run lint` | Check the TypeScript source with ESLint |
 | `npm run typecheck` | Check TypeScript without emitting code |
 | `npm test` | Run Vitest game, AI, storage, invitation and protocol tests |
-| `npm run build` | Build all four games and the versioned offline cache in `dist/` |
+| `npm run build` | Build all five games and the versioned offline cache in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `node scripts/art.mjs` | Recreate the pixel landscapes and app icons |
 
@@ -117,7 +151,7 @@ npm run test:e2e
 npm run test:e2e -- --browser=webkit
 ```
 
-Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state, local handovers, token drops, move review, timers and RTL coordinates. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since the invitation tests share the system clipboard.
+Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state, local handovers, token drops, move review, word normalization, animated life stages, timers and RTL coordinates. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since the invitation tests share the system clipboard.
 
 ```powershell
 $env:LIVE_PEER='1'
@@ -130,8 +164,8 @@ For a device check, host a game on Wi-Fi and scan the invitation from a phone us
 
 ## Architecture and trust
 
-- `src/main.tsx` and `src/Hub.tsx` select a game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet`, Higher or Lower links add `game=higher` and Four in a Row links add `game=four`. No server-side rewrites are needed.
-- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the four games.
+- `src/main.tsx` and `src/Hub.tsx` select a game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet`, Higher or Lower links add `game=higher` and the two newest routes are `game=four` and `game=lava`. No server-side rewrites are needed.
+- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the five games.
 - `src/four/engine.ts` handles board rules, replay and series scoring. `session.ts` adapts the shared transport. `ai.ts` and `worker.ts` run the computer opponent. `useFour.ts` coordinates settings, timers, input, storage, effects and rooms. The board uses CSS and SVG. `src/services/audio.ts` provides a Web Audio synthesizer shared with Fleet Clash.
 - `src/fleet/rules.ts` handles placement, targeting and configuration. `engine.ts` enforces energy, damage, turns and replay. `protocol.ts` handles hidden state and verification. `ai.ts`, `useFleet.ts`, `stats.ts` and the visual components separate decisions, browser state, persistence and rendering.
 - Both number games use `src/game/` for scoring, AI, commitments and offline rounds. The shared number-game adapter, protocol and match state live in `src/multiplayer/`. Screens, hooks, shared types, assets, utilities and persistence have separate directories under `src/`.
@@ -144,6 +178,8 @@ The room host reserves a random peer ID using the public PeerJS service. A publi
 Both number games exchange salted SHA-256 commitments before play. Locks contain no digits. Both players must lock before guesses are sent. Each device scores the incoming guess locally and sends either aggregate counts or a comparison identifier. After a terminal round each device checks the revealed secret and salt and recomputes its received clues.
 
 Fleet Clash exchanges salted SHA-256 commitments to the initial placements. The first turn comes from combining bits of both digests. A match ID, turn number, action ID and per-sender sequence identify each order and report. Defenders resolve attacks locally. Normal play transmits only orders and public reports. A mine order sends a salted SHA-256 commitment bound to the match, turn and owner. The coordinate and salt stay private until the final reveal. At battle end each device verifies the fleets and mine commitments and replays the action log to check placement legality, damage, scans, costs, limits, cooldowns, detonations, bonus turns and victory. Both must acknowledge verification before a result counts. Rematches create a new match ID and fresh commitments.
+
+Lava Rescue uses separate salted SHA-256 commitments for the word and for each turn's letter. The word commitment covers the match, player, agreed rules, normalized spelling and original NFC word. Only the word size, public appearance and commitment are sent at lock-in. Each turn binds its letters to the preceding shared guess history. After both locks, the devices exchange letters and their salts. Each device scores incoming guesses locally, returning only matching positions and their glyphs. The optional hint reveals two absent letters. After a terminal round both devices reveal words and salts, check the commitments, replay feedback and verify hints. Scores count after mutual acknowledgement. The same tab's session storage includes your own secret for recovery.
 
 Four in a Row sends public moves identified by match, round, turn, seat identity, sequence and move ID. Each peer checks the pre-move position, applies gravity and calculates every winning line locally. On reconnect each browser rebuilds its board from the saved moves and compares the ordered history and score with the peer at a shared checkpoint. An invalid move or divergent history stops the game.
 
@@ -161,8 +197,8 @@ Preferences and personal statistics remain in local storage. Completed games cou
 
 ## Install and deploy
 
-Visit the hosted game picker once online to cache all four games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows an older menu, close all old tabs and reopen the site after the update downloads.
+Visit the hosted game picker once online to cache all five games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows an older menu, close all old tabs and reopen the site after the update downloads.
 
-In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, checks translations, lints, checks types, runs Vitest and builds all four games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
+In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, checks translations, lints, checks types, runs Vitest and builds all five games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
 
 Vite defaults to `/MyGameRoom/`. CI derives `PAGES_BASE` from the repository name. For root hosting set `PAGES_BASE=/` at build time. The manifest uses relative scope. The service worker caches only same-scope static resources and keeps its existing cache namespace for upgrades.

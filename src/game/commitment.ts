@@ -6,9 +6,10 @@ export function token() {
 }
 
 export async function commitment(match: string, digits: string, salt: string, rules?: HigherRules) {
-  const input = new TextEncoder().encode(
-    JSON.stringify([rules ? 'higher-v1-' + rules.digits : 'digit-duel-v1', match, digits, salt])
-  )
+  return hashPayload([rules ? 'higher-v1-' + rules.digits : 'digit-duel-v1', match, digits, salt])
+}
+export async function hashPayload(data: unknown) {
+  const input = new TextEncoder().encode(JSON.stringify(data))
   const digest = await crypto.subtle.digest('SHA-256', input)
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }

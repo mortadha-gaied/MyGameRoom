@@ -556,3 +556,62 @@ input[autocapitalize='characters'] {
     grid-row: 1 / span 2;
   }
 }
+.lava-cover {
+  --color: #ff956e;
+  --stroke: #bc453d;
+  --btn: #361339;
+  --fill: #331942;
+  border-color: #974671;
+}
+.lava-cover .cover-art img {
+  object-position: 50% 34%;
+}
+@media (min-width: 681px) and (max-width: 1019px) {
+  .lava-cover {
+    grid-column: 1/-1;
+    width: calc(50% - 1vw);
+    justify-self: center;
+  }
+}
+@media (min-width: 1020px) and (max-width: 1249px) {
+  .covers {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 960px;
+  }
+  .cover {
+    grid-column: span 2;
+  }
+  .four-cover {
+    grid-column: 2 / span 2;
+  }
+  .cover-copy {
+    padding-bottom: 16px;
+  }
+  .cover-bottom {
+    margin-top: 14px;
+  }
+  .library {
+    padding-block: 22px;
+  }
+}
+@media (min-width: 1250px) {
+  .library {
+    width: min(1580px, 96%);
+  }
+  .covers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(12px, 1.2vw, 21px);
+  }
+  .cover-copy {
+    padding-inline: clamp(12px, 1vw, 20px);
+  }
+  .cover h2 {
+    font-size: clamp(21px, 1.7vw, 29px);
+  }
+  .cover-bottom strong {
+    min-width: clamp(78px, 6vw, 114px);
+  }
+  .cover-bottom span {
+    font-size: clamp(11px, 0.87vw, 14px);
+  }
+}

@@ -9,7 +9,15 @@ import { invitationURL } from '../utils/invitation'
 
 type LobbyState = Pick<Network, 'code' | 'higher' | 'remote' | 'role'>
 type LobbyActions = Pick<Controller, 'online' | 'status' | 'retry' | 'home'> & { startRoom: () => void }
-export function Lobby({ game, c, gameId }: { game: LobbyState; c: LobbyActions; gameId?: 'four' }) {
+export function Lobby({
+  game,
+  c,
+  gameId,
+}: {
+  game: LobbyState
+  c: LobbyActions
+  gameId?: 'four' | 'lava'
+}) {
   const route = gameId ?? (game.higher ? 'higher' : 'digit')
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')

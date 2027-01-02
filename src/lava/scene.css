@@ -1,0 +1,387 @@
+.lr-world {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420/266;
+  border-radius: 23px;
+  isolation: isolate;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    0 8px 18px #0a041d66,
+    0 0 0 1px #b881ff66;
+}
+.lr-world:before,
+.lr-world:after,
+.lr-heat {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+}
+.lr-world:before {
+  background:
+    radial-gradient(ellipse at center, #26064050, transparent 78%),
+    linear-gradient(transparent 76%, #44133566);
+}
+.lr-world:after {
+  box-shadow:
+    inset 0 1px 1px #ffffbd6e,
+    inset 0 -3px 6px #35023488;
+}
+.lr-heat {
+  background: radial-gradient(ellipse at 50% 78%, var(--foam), transparent 47%);
+  animation: lr-hot 1.7s ease alternate infinite;
+  mix-blend-mode: screen;
+}
+.lr-stage {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lr-heat:after {
+  content: '';
+  position: absolute;
+  inset: 52% 20% 21%;
+  background: repeating-radial-gradient(ellipse at bottom, #fff4be18 5%, transparent 13%);
+  filter: blur(2px);
+  animation: lr-shimmer 1.5s ease-in-out infinite;
+}
+.lr-liquid {
+  transform-origin: 210px 205px;
+  animation: lr-boil 1.14s alternate ease-in-out infinite;
+  filter: drop-shadow(0 0 10px var(--fire));
+}
+.lr-bubble {
+  animation: lr-pop 2.5s infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.lr-lift {
+  transition: transform 0.75s cubic-bezier(0.33, 0.08, 0.18, 1.28) 0.16s;
+}
+.lr-swing {
+  transform-origin: 210px -50px;
+  animation: lr-sway 4.7s ease-in-out alternate infinite;
+}
+.lr-spark {
+  animation: lr-rise 4s linear infinite;
+}
+.lr-steam {
+  animation: lr-wisp 2.4s linear infinite;
+  filter: blur(5px);
+}
+.lr-world:has(.miss) .lr-bubbles {
+  transform-origin: 210px 205px;
+  animation: lr-flare 0.94s 0.2s;
+}
+.lr-pet {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lr-pet :is(.lr-head, .lr-eye, .lr-paw, .lr-tail, .lr-ear, .lr-tear),
+.lr-reaction,
+.lr-twinkle,
+.lr-poof {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lr-head {
+  animation: lr-breathe var(--breath, 2.35s) ease-in-out infinite alternate;
+}
+.lr-eye {
+  animation: lr-blink 4.4s ease-in-out infinite;
+}
+.lr-fox .lr-tail,
+.lr-dragon .lr-tail,
+.lr-puppy .lr-tail,
+.lr-kitten .lr-tail {
+  animation: lr-wag 1.3s ease-in-out alternate infinite;
+  transform-origin: 5% 89%;
+}
+.lr-puppy .lr-tail {
+  animation-duration: 0.43s;
+}
+.lr-kitten .lr-ear,
+.lr-rabbit .lr-ear,
+.lr-dragon .lr-ear {
+  transform-origin: bottom;
+  animation: lr-flick 3s infinite;
+}
+.lr-panda {
+  --breath: 3.3s;
+}
+.lr-hamster {
+  --breath: 1.4s;
+}
+.lr-penguin .lr-paw,
+.mood-won .lr-paw {
+  animation: lr-wave 0.48s infinite alternate;
+}
+.lr-tear {
+  animation: lr-sweat 1.3s infinite;
+}
+.mood-panic .lr-head {
+  animation: lr-quiver 0.12s alternate infinite;
+}
+.lr-reaction.hit {
+  animation: lr-hop 0.7s ease-out;
+}
+.lr-reaction.miss {
+  animation: lr-no 0.6s 0.15s ease;
+}
+.lr-won .lr-reaction {
+  animation: lr-yay 1s ease-in-out infinite;
+}
+.lr-lost .lr-swing {
+  animation: lr-sink 0.85s ease-in 0.66s forwards;
+}
+.lr-poof {
+  animation: lr-cloud 1s ease-out 1.23s both;
+}
+.lr-ripple {
+  transform-origin: 210px 204px;
+  animation: lr-flow 1.65s ease-in-out alternate infinite;
+}
+.lr-splash {
+  transform-origin: 210px 206px;
+  animation: lr-spritz 0.66s 1.03s ease-out both;
+}
+@keyframes lr-flow {
+  to {
+    transform: translate(-10px, 3px) scaleX(0.81);
+  }
+}
+@keyframes lr-spritz {
+  0% {
+    transform: scale(0.2, 0.1);
+    opacity: 0;
+  }
+  36% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.14, 0.14);
+    opacity: 0;
+  }
+}
+.lr-twinkle {
+  animation: lr-flash 1.05s ease-out both;
+}
+.lr-won .lr-twinkle {
+  animation-iteration-count: 3;
+}
+@keyframes lr-hot {
+  from {
+    opacity: calc(0.25 + var(--danger) * 0.32);
+  }
+  to {
+    opacity: calc(0.5 + var(--danger) * 0.48);
+  }
+}
+@keyframes lr-shimmer {
+  0%,
+  100% {
+    transform: skew(-4deg) scaleY(0.7);
+    opacity: 0.15;
+  }
+  50% {
+    transform: skew(5deg) scaleY(1);
+    opacity: 0.8;
+  }
+}
+@keyframes lr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  16% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(18px, -240px);
+    opacity: 0;
+  }
+}
+@keyframes lr-wisp {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.27;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-11px, -80px) scale(1.7, 3);
+  }
+}
+@keyframes lr-boil {
+  to {
+    transform: scale(0.99, 1.12);
+    filter: drop-shadow(0 0 16px var(--fire));
+  }
+}
+@keyframes lr-pop {
+  0%,
+  24% {
+    transform: scale(0.06);
+    opacity: 0;
+  }
+  51% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  90% {
+    opacity: 0.9;
+    transform: translateY(-21px) scale(0.83);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-32px) scale(1.16);
+  }
+}
+@keyframes lr-sway {
+  from {
+    transform: rotate(-1.7deg);
+  }
+  to {
+    transform: rotate(1.7deg);
+  }
+}
+@keyframes lr-flare {
+  35% {
+    transform: scaleY(2);
+  }
+}
+@keyframes lr-breathe {
+  to {
+    transform: translateY(-2.8px) rotate(2.6deg);
+  }
+}
+@keyframes lr-wag {
+  to {
+    transform: rotate(-15deg);
+  }
+}
+@keyframes lr-wave {
+  to {
+    transform: rotate(-24deg) translateY(-7px);
+  }
+}
+@keyframes lr-flick {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  84%,
+  92% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes lr-blink {
+  0%,
+  86%,
+  93%,
+  100% {
+    transform: none;
+  }
+  90% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes lr-sweat {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(17px);
+  }
+}
+@keyframes lr-quiver {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes lr-hop {
+  32% {
+    transform: translateY(-14px) rotate(8deg);
+  }
+  65% {
+    transform: translateY(3px) scale(1.05, 0.94);
+  }
+}
+@keyframes lr-no {
+  25%,
+  65% {
+    transform: rotate(-8deg);
+  }
+  48%,
+  85% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lr-yay {
+  28% {
+    transform: translateY(-4px) rotate(6deg);
+  }
+  67% {
+    transform: rotate(-5deg) scaleY(0.95);
+  }
+}
+@keyframes lr-sink {
+  to {
+    transform: translateY(145px);
+    opacity: 0;
+  }
+}
+@keyframes lr-cloud {
+  from {
+    transform: translateY(18px) scale(0.12);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-110px) scale(1.35);
+  }
+}
+@keyframes lr-flash {
+  0%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  48% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.24) rotate(35deg);
+  }
+}
+.lr-paused *,
+.lr-paused *:after,
+.lr-paused *:before {
+  animation-play-state: paused !important;
+}
+.lr-still *,
+.lr-still *:after,
+.lr-still *:before {
+  animation: none !important;
+  transition: none !important;
+}
+.lr-still :is(.lr-splash, .lr-poof, .lr-steam, .lr-spark, .lr-twinkle, .lr-lost .lr-swing) {
+  display: none;
+}
