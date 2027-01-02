@@ -1,6 +1,7 @@
 import { t, Language } from './i18n'
 import { useRef, useState } from 'react'
 import { Sun, Moon, Pencil, Play, X, UsersRound } from 'lucide-react'
+import { FourArt } from './four/Art'
 import { Pixel } from './assets/Pixel'
 import { load, save, defaults } from './services/storage'
 
@@ -8,6 +9,7 @@ const games = [
   { id: 'digit', art: 'duel' },
   { id: 'fleet', art: 'fleet' },
   { id: 'higher', art: 'higher' },
+  { id: 'four', art: 'four' },
 ]
 export function Brand() {
   return (
@@ -85,7 +87,11 @@ export function Hub() {
               aria-label={t('home.open', { game: t('home.' + g.id) })}
             >
               <div className="cover-art">
-                <img src={import.meta.env.BASE_URL + g.art + '.webp'} alt="" />
+                {g.id === 'four' ? (
+                  <FourArt />
+                ) : (
+                  <img src={import.meta.env.BASE_URL + g.art + '.webp'} alt="" />
+                )}
               </div>
               <div className="cover-copy">
                 <div className="cover-info">
@@ -95,7 +101,7 @@ export function Hub() {
                 <div className="cover-bottom">
                   <span>
                     <UsersRound size={17} />
-                    {t('home.players')}
+                    {g.id === 'four' ? t('four.modes') : t('home.players')}
                   </span>
                   <strong>
                     <Play size={18} fill="currentColor" />

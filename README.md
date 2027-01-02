@@ -1,10 +1,22 @@
 # Duel Arena
 
-[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Higher or Lower](https://mortadha-gaied.github.io/MyGameRoom/?game=higher) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
+[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Higher or Lower](https://mortadha-gaied.github.io/MyGameRoom/?game=higher) · [Four in a Row](https://mortadha-gaied.github.io/MyGameRoom/?game=four) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
 
-Three original browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Both number games also have solo practice. No registration, subscriptions, payment details, API keys or application server are required.
+Four browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Both number games also have solo practice. No registration, subscriptions, payment details, API keys or application server are required.
 
-Choose a cover in the game menu. The profile and theme apply across games. Each game has separate match state and stats. Use the grid icon on any game’s home screen to switch games.
+Choose a cover in the game menu. Games share your profile. Four in a Row saves its own board theme. Each game has separate match state and stats. Use the grid icon on any game’s home screen to switch games.
+
+## Four in a Row
+
+Tap a column or use the keyboard to drop a token. The lowest available space fills first. Make a line horizontally, vertically or diagonally. The white ring marks the last move. After a round, **Review moves** steps through the board without changing the result.
+
+- **Classic** has 7 columns and 6 rows. **Quick** has 5 of each. Both need four in a line. **Grand** has 9 columns and 7 rows and needs five.
+- **Custom battle** allows 4–10 columns, 4–8 rows and a target of 3–6, capped at the shorter dimension. The first player is random unless you select a starter. The next round or rematch swaps the starter.
+- Choose a single match or best of 3, 5 or 7. The first to 1, 2, 3 or 4 wins takes the series. A full board without a line is a draw. Neither side scores and another round is available.
+- The optional 15, 30 or 60 second clock warns at five seconds. At zero, the acting device drops into the open column nearest the center, choosing the left column for ties. A reconnect starts a fresh timer. The clock runs independently of animations.
+- **Play vs AI** runs in a Web Worker. Easy chooses a legal column at random. Medium checks for a win or a block, then evaluates open lines and center control. Hard uses iterative deepening minimax with alpha-beta pruning, up to ten plies within a short time budget. It sees only the public game.
+- **Two on one device** and the computer work offline once the app is cached. Choose **Create Room** to share a link, QR code or room code. Both players confirm the next round or rematch in the same room.
+- **Customize** offers five boards and five token finishes. Add diamond and plus symbols to distinguish the two players without relying on color. Appearance is local to each browser. Settings also control motion, sound and vibration. Statistics count completed rounds from your side, or Player 1 in local play.
 
 ## Higher or Lower
 
@@ -92,7 +104,7 @@ Open the Vite URL under `/MyGameRoom/`. Use HTTPS or localhost for Web Crypto, c
 | `npm run lint` | Check the TypeScript source with ESLint |
 | `npm run typecheck` | Check TypeScript without emitting code |
 | `npm test` | Run Vitest game, AI, storage, invitation and protocol tests |
-| `npm run build` | Build all three games and the versioned offline cache in `dist/` |
+| `npm run build` | Build all four games and the versioned offline cache in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `node scripts/art.mjs` | Recreate the pixel landscapes and app icons |
 
@@ -105,7 +117,7 @@ npm run test:e2e
 npm run test:e2e -- --browser=webkit
 ```
 
-Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state and local handovers. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since the invitation tests share the system clipboard.
+Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state, local handovers, token drops, move review, timers and RTL coordinates. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since the invitation tests share the system clipboard.
 
 ```powershell
 $env:LIVE_PEER='1'
@@ -118,8 +130,9 @@ For a device check, host a game on Wi-Fi and scan the invitation from a phone us
 
 ## Architecture and trust
 
-- `src/main.tsx` and `src/Hub.tsx` select a game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet` and Higher or Lower links add `game=higher`. No server-side rewrites are needed.
-- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the three games.
+- `src/main.tsx` and `src/Hub.tsx` select a game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet`, Higher or Lower links add `game=higher` and Four in a Row links add `game=four`. No server-side rewrites are needed.
+- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the four games.
+- `src/four/engine.ts` handles board rules, replay and series scoring. `session.ts` adapts the shared transport. `ai.ts` and `worker.ts` run the computer opponent. `useFour.ts` coordinates settings, timers, input, storage, effects and rooms. The board uses CSS and SVG. `src/services/audio.ts` provides a Web Audio synthesizer shared with Fleet Clash.
 - `src/fleet/rules.ts` handles placement, targeting and configuration. `engine.ts` enforces energy, damage, turns and replay. `protocol.ts` handles hidden state and verification. `ai.ts`, `useFleet.ts`, `stats.ts` and the visual components separate decisions, browser state, persistence and rendering.
 - Both number games use `src/game/` for scoring, AI, commitments and offline rounds. The shared number-game adapter, protocol and match state live in `src/multiplayer/`. Screens, hooks, shared types, assets, utilities and persistence have separate directories under `src/`.
 - React, TypeScript, Vite and Tailwind CSS build the static app. The cover illustrations were generated for this project. Game boards and ship silhouettes use CSS and SVG. Fontsource provides local fonts. Interface icons use Lucide. Short game effects use Web Audio.
@@ -131,6 +144,8 @@ The room host reserves a random peer ID using the public PeerJS service. A publi
 Both number games exchange salted SHA-256 commitments before play. Locks contain no digits. Both players must lock before guesses are sent. Each device scores the incoming guess locally and sends either aggregate counts or a comparison identifier. After a terminal round each device checks the revealed secret and salt and recomputes its received clues.
 
 Fleet Clash exchanges salted SHA-256 commitments to the initial placements. The first turn comes from combining bits of both digests. A match ID, turn number, action ID and per-sender sequence identify each order and report. Defenders resolve attacks locally. Normal play transmits only orders and public reports. A mine order sends a salted SHA-256 commitment bound to the match, turn and owner. The coordinate and salt stay private until the final reveal. At battle end each device verifies the fleets and mine commitments and replays the action log to check placement legality, damage, scans, costs, limits, cooldowns, detonations, bonus turns and victory. Both must acknowledge verification before a result counts. Rematches create a new match ID and fresh commitments.
+
+Four in a Row sends public moves identified by match, round, turn, seat identity, sequence and move ID. Each peer checks the pre-move position, applies gravity and calculates every winning line locally. On reconnect each browser rebuilds its board from the saved moves and compares the ordered history and score with the peer at a shared checkpoint. An invalid move or divergent history stops the game.
 
 These are casual games. A modified browser can withhold a move, exploit local information, use a solver or abandon a match. Verification can detect inconsistent reveals and results but cannot guarantee honest play. Timers have no trusted server clock. Anyone with device access could inspect browser storage or memory.
 
@@ -146,8 +161,8 @@ Preferences and personal statistics remain in local storage. Completed games cou
 
 ## Install and deploy
 
-Visit the hosted game picker once online to cache all three games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows an older menu, close all old tabs and reopen the site after the update downloads.
+Visit the hosted game picker once online to cache all four games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows an older menu, close all old tabs and reopen the site after the update downloads.
 
-In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, checks translations, lints, checks types, runs Vitest and builds all three games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
+In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, checks translations, lints, checks types, runs Vitest and builds all four games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
 
 Vite defaults to `/MyGameRoom/`. CI derives `PAGES_BASE` from the repository name. For root hosting set `PAGES_BASE=/` at build time. The manifest uses relative scope. The service worker caches only same-scope static resources and keeps its existing cache namespace for upgrades.

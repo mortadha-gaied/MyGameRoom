@@ -35,7 +35,10 @@ export function save(key: string, value: unknown, temporary = false) {
     /* Storage may be disabled. Keep in-memory play available. */
   }
 }
-export function record(stats: Stats, game: Game): Stats {
+export function record(
+  stats: Stats,
+  game: Pick<Game, 'id' | 'result'> & { rounds: { length: number } }
+): Stats {
   if (!game.result || game.result === 'invalid' || stats.recent.includes(game.id)) return stats
   const next = { ...stats, recent: [...stats.recent.slice(-49), game.id] }
   if (game.result === 'win') {

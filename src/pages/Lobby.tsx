@@ -7,10 +7,13 @@ import type { Controller } from '../hooks/useGame'
 import type { Network } from '../types/game'
 import { invitationURL } from '../utils/invitation'
 
-export function Lobby({ game, c }: { game: Network; c: Controller }) {
+type LobbyState = Pick<Network, 'code' | 'higher' | 'remote' | 'role'>
+type LobbyActions = Pick<Controller, 'online' | 'status' | 'retry' | 'home'> & { startRoom: () => void }
+export function Lobby({ game, c, gameId }: { game: LobbyState; c: LobbyActions; gameId?: 'four' }) {
+  const route = gameId ?? (game.higher ? 'higher' : 'digit')
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
-  const invite = invitationURL(location.href, game.code) + (game.higher ? '&game=higher' : '')
+  const invite = invitationURL(location.href, game.code) + (route === 'digit' ? '' : '&game=' + route)
   const { link, reason } = c.status
   const waiting = link === 'waiting' && c.online
   const issue = ['error', 'left', 'retrying'].includes(link) || !c.online
@@ -27,9 +30,9 @@ export function Lobby({ game, c }: { game: Network; c: Controller }) {
     if (!navigator.share) return copy(invite)
     try {
       await navigator.share({
-        title: t(game.higher ? 'home.higher' : 'home.digit'),
+        title: t('home.' + route),
         text: t('lobby.message', {
-          game: t(game.higher ? 'home.higher' : 'home.digit'),
+          game: t('home.' + route),
           code: game.code,
         }),
         url: invite,
