@@ -1,11 +1,13 @@
+import { t, Language } from './i18n'
 import { useRef, useState } from 'react'
 import { Sun, Moon, Pencil, Play, X, UsersRound } from 'lucide-react'
 import { Pixel } from './assets/Pixel'
 import { load, save, defaults } from './services/storage'
 
 const games = [
-  { id: 'digit', art: 'duel', title: 'Digit Duel', caption: 'Crack your rival’s four-digit code.' },
-  { id: 'fleet', art: 'fleet', title: 'Fleet Clash', caption: 'Find and sink the enemy fleet.' },
+  { id: 'digit', art: 'duel' },
+  { id: 'fleet', art: 'fleet' },
+  { id: 'higher', art: 'higher' },
 ]
 export function Brand() {
   return (
@@ -20,7 +22,7 @@ export function Brand() {
         <path fill="#fff" d="M22 14h4v4h-4z" />
         <path fill="#ffdd62" d="M27 9h4v4h-4z" />
       </svg>
-      Game Room
+      {t('home.title')}
     </div>
   )
 }
@@ -49,20 +51,21 @@ export function Hub() {
       <header className="hub-nav">
         <Brand />
         <div className="flex items-center gap-3">
+          <Language />
           <button
             className="tool"
-            aria-label={dark ? 'Light theme' : 'Dark theme'}
+            aria-label={dark ? t('settings.lightTheme') : t('settings.darkTheme')}
             onClick={() => change({ ...prefs, theme: dark ? 'light' : 'dark' })}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
           <button
             className="tool profile"
-            aria-label="Edit nickname"
+            aria-label={t('settings.edit')}
             onClick={() => ref.current?.showModal()}
           >
             <Pixel name="cat" size={29} />
-            <span className="truncate">{prefs.name || 'Player 1'}</span>
+            <span className="truncate">{prefs.name || t('common.p1')}</span>
             <Pencil size={14} />
           </button>
         </div>
@@ -70,7 +73,7 @@ export function Hub() {
       <main className="library">
         <h1>
           <i />
-          Choose your game
+          {t('home.choose')}
           <i />
         </h1>
         <div className="covers">
@@ -79,24 +82,24 @@ export function Hub() {
               className={'cover ' + g.art + '-cover'}
               href={'?game=' + g.id}
               key={g.id}
-              aria-label={'Play ' + g.title}
+              aria-label={t('home.open', { game: t('home.' + g.id) })}
             >
               <div className="cover-art">
                 <img src={import.meta.env.BASE_URL + g.art + '.webp'} alt="" />
               </div>
               <div className="cover-copy">
                 <div className="cover-info">
-                  <h2>{g.title}</h2>
-                  <p>{g.caption}</p>
+                  <h2>{t('home.' + g.id)}</h2>
+                  <p>{t('home.' + g.id + 'Intro')}</p>
                 </div>
                 <div className="cover-bottom">
                   <span>
                     <UsersRound size={17} />
-                    1–2 players
+                    {t('home.players')}
                   </span>
                   <strong>
                     <Play size={18} fill="currentColor" />
-                    Play
+                    {t('home.play')}
                   </strong>
                 </div>
               </div>
@@ -104,7 +107,7 @@ export function Hub() {
           ))}
         </div>
       </main>
-      <dialog ref={ref} aria-label="Edit nickname">
+      <dialog ref={ref} aria-label={t('settings.edit')}>
         <form
           className="stack panel card"
           onSubmit={(e) => {
@@ -114,10 +117,10 @@ export function Hub() {
           }}
         >
           <div className="flex items-center justify-between">
-            <h2>Your nickname</h2>
+            <h2>{t('settings.profile')}</h2>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t('common.close')}
               className="close"
               onClick={() => ref.current?.close()}
             >
@@ -125,10 +128,10 @@ export function Hub() {
             </button>
           </div>
           <label>
-            Player name
-            <input name="player" maxLength={18} defaultValue={prefs.name} placeholder="Player 1" />
+            {t('settings.player')}
+            <input name="player" maxLength={18} defaultValue={prefs.name} placeholder={t('common.p1')} />
           </label>
-          <button className="primary">Save nickname</button>
+          <button className="primary">{t('settings.save')}</button>
         </form>
       </dialog>
     </div>

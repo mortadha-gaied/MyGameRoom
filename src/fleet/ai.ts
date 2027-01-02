@@ -1,10 +1,10 @@
 import { randomIndex } from '../game/numbers'
 import { available, fresh, legal, type Battle } from './engine'
-import { area, other, placements, sections, type Action, type Ship, type Kind } from './rules'
+import { area, bombSize, other, placements, sections, type Action, type Ship, type Kind } from './rules'
 
 export const options = (size: number) => Array.from({ length: size * size }, (_, i) => i)
 const pick = <T>(items: T[]) => items[randomIndex(items.length)]
-const order = (kind: Kind, cell: number, vertical = false): Action => ({ kind, cell, vertical })
+const order = (kind: Kind, cell: number): Action => ({ kind, cell })
 export function randomAttack(b: Battle) {
   const marks = b.boards[other(b.turn)].marks
   return order('fire', pick(options(b.rules.size).filter((c) => fresh(marks[c]))))
@@ -19,7 +19,7 @@ export function heatMap(b: Battle) {
     if (sunk.includes(type)) continue
     for (const p of placements(type, n)) {
       const cells = sections(p, n)
-      if (cells.some((c) => marks[c] === 'sunk' || marks[c] === 'miss')) continue
+      if (cells.some((c) => marks[c] === 'sunk' || marks[c] === 'miss' || marks[c] === 'mine')) continue
       const hits = cells.filter((c) => marks[c] === 'hit')
       for (const c of cells) {
         if (!fresh(marks[c])) continue
@@ -37,7 +37,7 @@ export function heatMap(b: Battle) {
       const hits = later
         .flatMap((e) => (e.side === b.turn ? e.report.shots : []))
         .filter((s) => s.mark === 'hit' && zone.includes(s.cell)).length
-      const count = event.report.scan - (event.action.kind === 'sonar' ? hits : 0)
+      const count = event.report.scan - hits
       for (const c of zone)
         if (fresh(marks[c])) {
           if (count <= 0) values[c] *= 0.01
@@ -45,45 +45,37 @@ export function heatMap(b: Battle) {
         }
     }
   }
-  for (const c of options(n)) if (marks[c] === 'blocked' || marks[c] === 'repaired') values[c] += 2000
   return values
 }
 export function choose(b: Battle, own: Ship[]): Action {
-  const n = b.rules.size,
-    level = b.rules.difficulty,
-    ownBoard = b.boards[b.turn]
-  const valid = (a: Action) => legal(b, b.turn, a, own)
+  const { size: n, difficulty: level } = b.rules
   const all = options(n)
-  const moves = (kind: Kind) => all.flatMap((c) => [order(kind, c), order(kind, c, true)]).filter(valid)
-  if (level === 'Easy') {
-    if (b.rules.tactical && randomIndex(4) === 0) {
-      const availableMoves = (['repair', 'sonar', 'cluster', 'shield', 'drone', 'torpedo'] as const)
-        .filter((k) => available(b, k))
-        .flatMap(moves)
-      if (availableMoves.length) return pick(availableMoves)
-    }
-    return randomAttack(b)
+  const weights =
+    level === 'Easy'
+      ? all.map((c) => (b.boards[other(b.turn)].marks[c] ? 0 : randomIndex(100) + 1))
+      : heatMap(b)
+  const targets = all
+    .filter((c) => weights[c] > 0)
+    .map((c) => ({ c, tie: randomIndex(1000) }))
+    .sort((a, b) => weights[b.c] - weights[a.c] || a.tie - b.tie)
+    .map((x) => x.c)
+  const best = targets[0]
+  if (level === 'Easy' && randomIndex(4) !== 0) return order('fire', best)
+  if (available(b, 'radar') && b.log.length < 2 && level === 'Hard') return order('radar', best)
+  if (available(b, 'mine', own) && randomIndex(7) === 0) {
+    const sites = all.filter((c) => legal(b, b.turn, order('mine', c), own))
+    if (sites.length) return order('mine', pick(sites))
   }
-  const weights = heatMap(b)
-  const targets = all.filter((c) => weights[c] > 0)
-  const best = Math.max(...weights)
-  const primary = pick(targets.filter((c) => weights[c] === best))
-  const repair = targets.length > 1 && moves('repair')[0]
-  if (repair && (level === 'Hard' || best < 30)) return repair
-  const shield = moves('shield').find((a) => {
-    const ship = own.find((s) => sections(s, n).includes(a.cell))
-    return ship && sections(ship, n).filter((c) => fresh(ownBoard.marks[c])).length === 1
-  })
-  if (shield && level === 'Hard' && best < 100) return shield
-  if (level === 'Hard' && b.log.length < 3 && available(b, 'sonar')) {
-    const scans = moves('sonar')
-    if (scans.length) return pick(scans)
-  }
+  const bombs = targets.slice(0, bombSize)
   const score = (a: Action) => area(a, n).reduce((sum, c) => sum + weights[c], 0)
-  for (const k of ['cluster', 'torpedo'] as const) {
-    if (!available(b, k) || (level === 'Medium' && best <= 1)) continue
-    const bestArea = moves(k).sort((a, c) => score(c) - score(a))[0]
-    if (bestArea && score(bestArea) > best * 1.15) return bestArea
+  const bomb: Action = { kind: 'bomb', cell: best, cells: bombs }
+  if (available(b, 'line')) {
+    const rows = all
+      .filter((c) => c % n === 0)
+      .map((c) => order('line', c))
+      .sort((a, b) => score(b) - score(a))
+    if (!available(b, 'bomb') || score(rows[0]) >= score(bomb)) return rows[0]
   }
-  return order('fire', primary)
+  if (available(b, 'bomb')) return bomb
+  return order('fire', best)
 }

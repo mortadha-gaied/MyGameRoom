@@ -2,8 +2,20 @@ import { token } from '../game/commitment'
 import { randomIndex } from '../game/numbers'
 import { type Greeting, type Control, isMessage, VERSION } from '../multiplayer/protocol'
 import { type Session, Transport, type Status } from '../multiplayer/transport'
-import { type Battle, type Report, apply, execute, battle, audit, legal, resolve } from './engine'
 import {
+  type Opening,
+  type Resolution,
+  type Battle,
+  type Report,
+  apply,
+  execute,
+  battle,
+  audit,
+  legal,
+  resolve,
+} from './engine'
+import {
+  bombSize,
   type Rules,
   type Ship,
   type Seat,
@@ -23,10 +35,11 @@ type Move =
   | { kind: 'setup'; rules: Rules }
   | { kind: 'ready'; hash: string }
   | { kind: 'action'; action: Action }
-  | { kind: 'result'; report: Report }
-  | { kind: 'reveal'; fleet: Ship[]; salt: string; guards: number[] }
+  | { kind: 'result'; report: Report; result: Resolution }
+  | { kind: 'reveal'; fleet: Ship[]; salt: string; openings: Opening[] }
   | { kind: 'verified' | 'again' | 'invalid' }
 export interface FleetPacket {
+  schema: 2
   type: 'move'
   v: typeof VERSION
   match: string
@@ -45,7 +58,7 @@ export interface Match extends Session<FleetPacket> {
   series: number
   wins: Pair<number>
   fleets: Pair<Ship[]>
-  guards: Pair<number[]>
+  openings: Pair<Opening[]>
   hashes: Pair<string>
   salt: string
   game?: Battle
@@ -68,19 +81,36 @@ function moveOK(m: Move) {
       return typeof m.hash === 'string' && /^[a-f0-9]{64}$/.test(m.hash)
     case 'action': {
       const a = m.action
-      return (
-        !!a &&
-        (a.kind === 'fire' || powers.includes(a.kind)) &&
-        typeof a.vertical === 'boolean' &&
-        (a.kind === 'shield' ? a.cell === -1 : int(a.cell, 143))
-      )
+      if (!a) return false
+      if (a.kind === 'mine')
+        return (
+          a.cell === -1 &&
+          a.cells === undefined &&
+          typeof a.commit === 'string' &&
+          /^[a-f0-9]{64}$/.test(a.commit)
+        )
+      if (!int(a.cell, 143) || a.commit !== undefined || (a.kind !== 'fire' && !powers.includes(a.kind)))
+        return false
+      return a.kind === 'bomb'
+        ? !!a.cells &&
+            array(a.cells, bombSize, (c) => int(c, 143)) &&
+            a.cell === a.cells[0] &&
+            new Set(a.cells).size === a.cells.length
+        : a.cells === undefined
     }
     case 'result': {
       const r = m.report
       return (
         !!r &&
-        array(r.shots, 5, (x) => int(x.cell, 143) && ['hit', 'miss', 'blocked'].includes(x.mark)) &&
-        array(r.losses, 5, (x) => int(x.type, 5) && array(x.cells, 5, (c) => int(c, 143))) &&
+        !!m.result &&
+        int(m.result.energy, 20) &&
+        int(m.result.next, 1) &&
+        typeof m.result.second === 'boolean' &&
+        (m.result.winner === null || int(m.result.winner, 1)) &&
+        array(m.result.bonus, 2, (x) => int(x, 144)) &&
+        m.result.bonus.length === 2 &&
+        array(r.shots, 12, (x) => int(x.cell, 143) && ['hit', 'miss', 'mine'].includes(x.mark)) &&
+        array(r.losses, 6, (x) => int(x.type, 5) && array(x.cells, 5, (c) => int(c, 143))) &&
         (r.scan === undefined || int(r.scan, 9))
       )
     }
@@ -93,7 +123,11 @@ function moveOK(m: Move) {
           6,
           (s) => int(s.type, 5) && int(s.start, 143) && typeof s.vertical === 'boolean'
         ) &&
-        array(m.guards, 8192, (c) => int(c, 143))
+        array(
+          m.openings,
+          144,
+          (o) => int(o.cell, 143) && typeof o.salt === 'string' && /^[a-f0-9]{32}$/.test(o.salt)
+        )
       )
     case 'verified':
     case 'again':
@@ -109,6 +143,7 @@ export function validPacket(data: unknown): data is FleetPacket | Greeting | Con
   if (p.type !== 'move') return isMessage(data)
   return (
     p.v === VERSION &&
+    p.schema === 2 &&
     typeof p.match === 'string' &&
     /^[a-f0-9]{32}-[1-9]\d{0,8}$/.test(p.match) &&
     int(p.seq, 1e8) &&
@@ -126,13 +161,28 @@ export async function fleetHash(match: string, fleet: Ship[], salt: string) {
     fleet.map((s) => [s.type, s.start, s.vertical]),
     salt,
   ])
+  return digest(value)
+}
+async function digest(value: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
   return Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, '0')).join('')
+}
+function mineHash(id: string, turn: number, side: Seat, o: Opening) {
+  return digest(JSON.stringify(['fleet-mine-v1', id, turn, side, o.cell, o.salt]))
+}
+async function checkOpenings(s: Match) {
+  const count = [0, 0]
+  for (const [index, e] of s.game!.log.entries()) {
+    if (e.action.kind !== 'mine') continue
+    const opening = s.openings[e.side][count[e.side]++]
+    if (!opening || (await mineHash(s.id, index + 1, e.side, opening)) !== e.action.commit) return false
+  }
+  return audit(s.game!, s.fleets, s.openings)
 }
 function blank() {
   return {
     fleets: [[], []] as Pair<Ship[]>,
-    guards: [[], []] as Pair<number[]>,
+    openings: [[], []] as Pair<Opening[]>,
     hashes: ['', ''] as Pair<string>,
     salt: '',
     again: [false, false] as Pair<boolean>,
@@ -180,10 +230,10 @@ export function connect(s: Match, player: string, session: string, name: string)
   s.id = session + '-' + s.series
 }
 const turn = (s: Match) => (s.game?.log.length ?? 0) + 1
-function send(s: Match, move: Move) {
-  const n = turn(s)
+function send(s: Match, move: Move, n = turn(s)) {
   s.sent.push({
     v: VERSION,
+    schema: 2,
     type: 'move',
     match: s.id,
     seq: s.sent.length + 1,
@@ -240,22 +290,27 @@ function advance(s: Match) {
     s.ended = Date.now()
     if (s.mode === 'online') {
       s.phase = 'checking'
-      send(s, { kind: 'reveal', fleet: s.fleets[s.me], salt: s.salt, guards: s.guards[s.me] })
+      send(s, { kind: 'reveal', fleet: s.fleets[s.me], salt: s.salt, openings: s.openings[s.me] })
     } else finish(s)
   } else if (s.mode === 'local') {
+    s.pass = s.me !== b.turn
     s.me = b.turn
-    s.pass = true
   }
 }
-export function act(s: Match, a: Action) {
+export async function act(s: Match, a: Action, expectedTurn = turn(s)) {
   const b = s.game
-  if (!b || s.phase !== 'battle' || s.pending || s.pass) return
+  if (!b || expectedTurn !== turn(s) || s.phase !== 'battle' || s.pending || s.pass) return
   const side = s.mode === 'ai' ? b.turn : s.me
   if (!legal(b, side, a, s.fleets[side])) return
   if (s.mode === 'online') {
     s.pending = a
-    if (a.kind === 'shield') s.guards[side].push(a.cell)
-    send(s, { kind: 'action', action: a.kind === 'shield' ? { ...a, cell: -1 } : a })
+    if (a.kind === 'mine') {
+      const opening = { cell: a.cell, salt: token() }
+      const commit = await mineHash(s.id, expectedTurn, side, opening)
+      s.openings[side].push(opening)
+      s.pending = { kind: 'mine', cell: a.cell, commit }
+      send(s, { kind: 'action', action: { kind: 'mine', cell: -1, commit } })
+    } else send(s, { kind: 'action', action: a })
   } else {
     execute(b, side, a, s.fleets)
     advance(s)
@@ -313,14 +368,18 @@ export async function receive(s: Match, p: FleetPacket) {
       case 'action': {
         if (!b || s.phase !== 'battle' || s.pending || !legal(b, enemy, m.action)) return invalid(s)
         const report = resolve(b, m.action, s.fleets[s.me])
-        send(s, { kind: 'result', report })
-        apply(b, enemy, m.action, report)
+        const result = apply(b, enemy, m.action, report)
+        send(s, { kind: 'result', report, result }, p.turn)
         advance(s)
         return
       }
       case 'result':
         if (!b || s.phase !== 'battle' || !s.pending || s.me !== b.turn) return invalid(s)
-        apply(b, s.me, s.pending, m.report, s.fleets[s.me])
+        if (
+          JSON.stringify(apply(b, s.me, s.pending, m.report, s.fleets[s.me])) !==
+          JSON.stringify(m.result)
+        )
+          return invalid(s)
         s.pending = undefined
         advance(s)
         return
@@ -334,8 +393,9 @@ export async function receive(s: Match, p: FleetPacket) {
         )
           return invalid(s)
         s.fleets[enemy] = m.fleet
-        s.guards[enemy] = m.guards
-        if (!audit(b, s.fleets, s.guards)) return invalid(s)
+        s.openings[enemy] = m.openings
+        if (!(await checkOpenings(s))) return invalid(s)
+        b.boards[enemy].mines = m.openings.map((o) => o.cell).filter((c) => !b.boards[enemy].marks[c])
         send(s, { kind: 'verified' })
         return
       case 'verified':

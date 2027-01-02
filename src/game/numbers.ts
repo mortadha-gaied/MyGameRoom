@@ -1,3 +1,4 @@
+import type { Clue } from './higher'
 export interface Score {
   exact: number
   misplaced: number
@@ -25,9 +26,12 @@ export function score(secret: string, guess: string): Score {
 export function same(a: Score, b: Score) {
   return a.exact === b.exact && a.misplaced === b.misplaced
 }
-export function outcome(own: Score, other?: Score) {
-  if (own.exact === 4) return other?.exact === 4 ? 'draw' : 'win'
-  if (other?.exact === 4) return 'loss'
+function solved(c?: Clue) {
+  return typeof c === 'string' ? c === 'CORRECT' : c?.exact === 4
+}
+export function outcome(own: Clue, other?: Clue) {
+  if (solved(own)) return solved(other) ? 'draw' : 'win'
+  if (solved(other)) return 'loss'
   return null
 }
 

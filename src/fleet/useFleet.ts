@@ -5,7 +5,7 @@ import { roomCode, validCode } from '../multiplayer/protocol'
 import { type Status } from '../multiplayer/transport'
 import { baseStats, recordBattle } from './stats'
 import { type Match, type Mode, create, begin, fleetRoom, ready, act, again } from './protocol'
-import { type Rules, type Ship, type Action, defaults } from './rules'
+import { type Rules, type Ship, type Action, validRules, defaults } from './rules'
 import { choose, randomAttack } from './ai'
 import { cue, finale, unlock } from './effects'
 
@@ -24,6 +24,7 @@ export type Pane = 'host' | 'ai' | 'local' | 'join' | 'stats' | 'help' | 'settin
 const invite = invitationCode(location.href)
 function restored() {
   const match = load<Match | null>('fleet-match', null, true)
+  if (match && (!match.openings || !validRules(match.rules))) return null
   if (invite && match?.code !== invite) return null
   return match
 }
@@ -96,7 +97,7 @@ export function useFleet() {
       mode,
       rules,
       name.trim() || (code ? 'Player 2' : 'Player 1'),
-      mode === 'ai' ? rules.difficulty + ' AI' : mode === 'online' ? '' : rival,
+      mode === 'ai' ? rules.difficulty : mode === 'online' ? '' : rival,
       mode === 'online' ? code || roomCode() : '',
       code ? 1 : 0
     )
@@ -156,6 +157,7 @@ export function useFleet() {
     }
   }, [])
   const b = m?.game
+  const expected = (b?.log.length ?? 0) + 1
   useEffect(() => {
     if (m?.phase === 'battle' && !m.pass && window.innerWidth < 801) {
       const field = document.querySelector('.fc-active')
@@ -165,7 +167,7 @@ export function useFleet() {
   useEffect(() => {
     if (!m || !b || m.phase !== 'battle' || m.pass || !connected || m.pending) return
     if (m.mode === 'ai' && b.turn === 1) {
-      const id = window.setTimeout(() => dispatch((s) => act(s, choose(b, s.fleets[1]))), 1050)
+      const id = window.setTimeout(() => dispatch((s) => act(s, choose(b, s.fleets[1]), expected)), 1050)
       return () => clearTimeout(id)
     }
     if (!m.rules.timer) return
@@ -175,7 +177,7 @@ export function useFleet() {
       setTime(left)
       if (!left && m.me === b.turn && (m.mode !== 'online' || navigator.onLine)) {
         end = Infinity
-        dispatch((s) => act(s, randomAttack(b)))
+        dispatch((s) => act(s, randomAttack(b), expected))
       }
     }
     tick()
@@ -202,7 +204,7 @@ export function useFleet() {
     retry: () => room.current?.reconnect(),
     begin: () => dispatch(begin),
     ready: (fleet: Ship[]) => dispatch((s) => ready(s, fleet)),
-    order: (a: Action) => dispatch((s) => act(s, a)),
+    order: (a: Action) => dispatch((s) => act(s, a, expected)),
     again: () => dispatch(again),
     uncover: () =>
       dispatch((s) => {

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 const sprites = {
   cat: [
     '..kkk......kkk..',
@@ -152,7 +153,9 @@ const letters: Record<string, [number, string]> = {
 }
 export function Logo() {
   let x = 1
-  const paths = [...'DIGIT DUEL'].map((c, i) => {
+  const title = t('home.digit')
+  if (!/^[DIGTUEL ]+$/i.test(title)) return <h1 className="text-logo">{title}</h1>
+  const paths = [...title.toUpperCase()].map((c, i) => {
     if (c === ' ') {
       x += 3
       return null
@@ -171,7 +174,7 @@ export function Logo() {
     )
   })
   return (
-    <h1 className="logo" aria-label="Digit Duel">
+    <h1 className="logo" aria-label={title}>
       <svg aria-hidden="true" viewBox={'0 0 ' + x + ' 13.5'} shapeRendering="crispEdges">
         <defs>
           <linearGradient id="gold" x2="0" y2="1">

@@ -1,3 +1,5 @@
+import { f, title, sailor, shipName } from './text'
+import { t, Language, player } from '../i18n'
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -22,7 +24,7 @@ import {
 } from 'lucide-react'
 import { invitationURL } from '../utils/invitation'
 import { useFleet, type Controls } from './useFleet'
-import { defaults, other, ships, powers, labels } from './rules'
+import { defaults, other, powers } from './rules'
 import type { Match } from './protocol'
 import { Panel } from './Panels'
 import { Placement } from './Board'
@@ -32,12 +34,13 @@ import '@fontsource/barlow-condensed/latin-900-italic.css'
 import './fleet.css'
 
 function Menu({ c }: { c: Controls }) {
+  const [first, ...rest] = t('home.fleet').split(' ')
   return (
     <main className="fc-home">
       <div className="fc-poster">
         <img src={import.meta.env.BASE_URL + 'fleet.webp'} alt="" />
         <h1>
-          Fleet <span>Clash</span>
+          {first} <span>{rest.join(' ')}</span>
         </h1>
       </div>
       <div className="fc-menu">
@@ -46,35 +49,36 @@ function Menu({ c }: { c: Controls }) {
           onClick={() => c.start('ai', { ...defaults(), size: 7, types: [1, 2, 4, 5] })}
         >
           <Play fill="currentColor" />
-          Quick Battle <small>7 × 7 · AI</small>
+          {f('quick')}
+          <small dir="ltr">{f('small')}</small>
         </button>
-        {!c.online && <p className="fc-warn">Online rooms require internet access.</p>}
+        {!c.online && <p className="fc-warn">{t('connection.required')}</p>}
         <div className="fc-options">
           <button disabled={!c.online} onClick={() => c.open('host')}>
             <Plus />
-            Create Room
+            {t('lobby.create')}
           </button>
           <button disabled={!c.online} onClick={() => c.open('join')}>
             <Send />
-            Join Room
+            {t('lobby.join')}
           </button>
           <button onClick={() => c.open('ai')}>
             <Bot />
-            Play vs AI
+            {t('common.ai')}
           </button>
           <button onClick={() => c.open('local')}>
             <Users />
-            Local 2P
+            {t('common.local')}
           </button>
         </div>
         <div className="fc-actions">
           <button onClick={() => c.open('help')}>
             <BookOpen />
-            How to play
+            {t('common.help')}
           </button>
           <button onClick={() => c.open('stats')}>
             <ChartColumn />
-            Statistics
+            {t('common.stats')}
           </button>
         </div>
       </div>
@@ -99,7 +103,11 @@ function Lobby({ s, c }: { s: Match; c: Controls }) {
   async function share() {
     if (!navigator.share) return copy(invite.href)
     try {
-      await navigator.share({ title: 'Fleet Clash', text: 'Join my fleet battle', url: invite.href })
+      await navigator.share({
+        title: t('home.fleet'),
+        text: t('lobby.message', { game: t('home.fleet'), code: s.code }),
+        url: invite.href,
+      })
     } catch (e) {
       if (!(e instanceof Error && e.name === 'AbortError')) void copy(invite.href)
     }
@@ -110,30 +118,27 @@ function Lobby({ s, c }: { s: Match; c: Controls }) {
         <WifiOff />
         <h2>
           {!c.online
-            ? 'You’re offline'
+            ? t('connection.offline')
             : link === 'left'
-              ? 'Rival left'
+              ? t('connection.left')
               : link === 'retrying'
-                ? 'Reconnecting…'
-                : 'Connection issue'}
+                ? t('connection.retrying')
+                : t('connection.error')}
         </h2>
-        <p>{!c.online ? 'Online battles need an internet connection.' : reason}</p>
+        <p>{!c.online ? t('connection.required') : t('connection.' + reason)}</p>
         {link !== 'left' && (
           <>
-            <p>
-              Keep both tabs open. If direct WebRTC fails, try mobile data or another Wi-Fi network. No
-              relay is configured.
-            </p>
+            <p>{t('connection.tips')}</p>
             <button className="fc-main" disabled={!c.online} onClick={c.retry}>
-              Retry connection
+              {t('connection.retry')}
             </button>
           </>
         )}
         <button className="fc-wide" disabled={!c.online} onClick={() => c.start('online', s.rules)}>
-          Create new room
+          {t('lobby.another')}
         </button>
         <button className="fc-wide" onClick={c.home}>
-          Return to lobby
+          {t('common.lobby')}
         </button>
       </div>
     )
@@ -141,21 +146,21 @@ function Lobby({ s, c }: { s: Match; c: Controls }) {
     return (
       <div className="fc-center">
         <div className="fc-spinner" />
-        <h2>{s.remote ? 'Restoring battle…' : s.me ? 'Joining room…' : 'Opening room…'}</h2>
+        <h2>{s.remote ? t('lobby.restoring') : s.me ? t('lobby.joining') : t('lobby.creating')}</h2>
         <button className="fc-wide" onClick={c.home}>
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     )
   return (
     <div className="fc-center">
-      <h2>{s.remote ? 'Both players aboard' : 'Invite your rival'}</h2>
+      <h2>{s.remote ? t('lobby.both') : t('lobby.invite')}</h2>
       <div className="fc-seats">
         {s.names.map((name, i) => (
           <div key={i}>
             <Radio />
-            {name || 'Waiting…'}
-            <small>{i ? 'Guest' : 'Host'}</small>
+            {player(name) || t('common.wait')}
+            <small>{i ? t('lobby.guest') : t('lobby.host')}</small>
           </div>
         ))}
       </div>
@@ -167,25 +172,25 @@ function Lobby({ s, c }: { s: Match; c: Controls }) {
             level="M"
             size={160}
             className="rounded-xl"
-            title="Fleet invitation"
+            title={t('lobby.qr')}
           />
-          <button className="fc-code" aria-label="Copy room code" onClick={() => copy(s.code)}>
-            <strong>{s.code}</strong>
+          <button className="fc-code" aria-label={t('lobby.copy')} onClick={() => copy(s.code)}>
+            <strong dir="ltr">{s.code}</strong>
             {copied === s.code ? <Check /> : <Copy />}
           </button>
           <div className="fc-actions">
             <button onClick={() => copy(invite.href)}>
               <Copy />
-              {copied === invite.href ? 'Copied!' : 'Copy link'}
+              {copied === invite.href ? t('lobby.copied') : t('lobby.link')}
             </button>
             <button onClick={share}>
               <Share2 />
-              Share
+              {t('lobby.share')}
             </button>
           </div>
           {manual && (
             <input
-              aria-label="Copy invitation"
+              aria-label={t('lobby.copyInvite')}
               value={manual}
               readOnly
               onFocus={(e) => e.target.select()}
@@ -197,11 +202,11 @@ function Lobby({ s, c }: { s: Match; c: Controls }) {
         <>
           <Rulebook s={s} />
           <button className="fc-main" disabled={!s.remote} onClick={c.begin}>
-            {s.remote ? 'Begin deployment' : 'Waiting for rival'}
+            {s.remote ? t('lobby.deploy') : t('common.opponent')}
           </button>
         </>
       ) : (
-        <p>Waiting for the host to start deployment.</p>
+        <p>{t('lobby.waitHost')}</p>
       )}
     </div>
   )
@@ -211,25 +216,30 @@ function Rulebook({ s }: { s: Match }) {
   return (
     <details className="fc-rulebook">
       <summary>
-        {r.tactical ? 'Tactical' : 'Standard'} · {r.size} × {r.size} · {r.types.length}{' '}
-        {r.types.length === 1 ? 'ship' : 'ships'} · Best of {r.bestOf} ▾
+        {f(r.tactical ? 'tactical' : 'standard')} · <bdi dir="ltr">{f('grid', { n: r.size })}</bdi> ·{' '}
+        {f('count', { count: r.types.length })} ·{' '}
+        {r.bestOf === 1 ? f('single') : f('bestOf', { count: r.bestOf })} ▾
       </summary>
-      <p>{r.types.map((t) => ships[t].name).join(', ')}</p>
+      <p>{r.types.map(shipName).join(', ')}</p>
       <p>
-        {r.difficulty} · {r.timer ? r.timer + ' seconds' : 'No timer'}
+        {t('common.' + r.difficulty)} ·{' '}
+        {r.timer ? f('seconds', { count: r.timer }) : t('fleetClash.noTimer')}
       </p>
       {r.tactical && (
         <>
-          <p>
-            {r.initial} energy + {r.income} per turn · Max {r.capacity}
-          </p>
+          <p>{f('energyRule', { initial: r.initial, income: r.income, capacity: r.capacity })}</p>
           {powers
             .filter((k) => r.abilities[k].enabled)
             .map((k) => {
               const a = r.abilities[k]
               return (
                 <p key={k}>
-                  {labels[k]} · {a.cost} energy · {a.cooldown} cooldown · {a.limit || '∞'} uses
+                  {f('abilityRule', {
+                    name: title(k),
+                    cost: a.cost,
+                    cooldown: a.cooldown,
+                    limit: a.limit || f('unlimited'),
+                  })}
                 </p>
               )
             })}
@@ -243,10 +253,10 @@ function MatchView({ s, c }: { s: Match; c: Controls }) {
     return (
       <div className="fc-center">
         <ShieldCheck />
-        <h2>Battle invalidated</h2>
-        <p>Fleet verification or an action failed. This battle won’t count.</p>
+        <h2>{t('fleetClash.invalid')}</h2>
+        <p>{t('fleetClash.failed')}</p>
         <button className="fc-main" onClick={c.home}>
-          Return to lobby
+          {t('common.lobby')}
         </button>
       </div>
     )
@@ -256,13 +266,10 @@ function MatchView({ s, c }: { s: Match; c: Controls }) {
     return (
       <div className="fc-center">
         <Anchor />
-        <h2>Pass to {s.names[s.me]}</h2>
-        <p>
-          Keep the screen private.{' '}
-          {s.phase === 'placing' ? 'Arrange your fleet next.' : 'Your turn to act.'}
-        </p>
+        <h2>{t('common.pass', { name: sailor(s, s.me) })}</h2>
+        <p>{f(s.phase === 'placing' ? 'placeNext' : 'actNext')}</p>
         <button className="fc-main" onClick={c.uncover}>
-          I’m ready
+          {t('common.ready')}
         </button>
       </div>
     )
@@ -270,21 +277,19 @@ function MatchView({ s, c }: { s: Match; c: Controls }) {
     return (
       <div className="fc-center">
         <div className="fc-spinner" />
-        <h2>{s.phase === 'ready' ? 'Fleet locked' : 'Verifying battle'}</h2>
-        <p>
-          {s.phase === 'ready'
-            ? 'Waiting for ' + s.names[other(s.me)] + ' to deploy.'
-            : 'Checking both fleets and replaying every action.'}
-        </p>
+        <h2>{s.phase === 'ready' ? t('fleetClash.locked') : t('fleetClash.checking')}</h2>
+        <p>{s.phase === 'ready' ? f('await', { name: sailor(s, other(s.me)) }) : f('checkHint')}</p>
       </div>
     )
   return (
     <>
       <div className="fc-match-head">
         <div className="fc-vs">
-          <strong>{s.names[0]}</strong>
-          <span>{s.rules.bestOf > 1 ? s.wins[0] + ' – ' + s.wins[1] : 'VS'}</span>
-          <strong>{s.names[1]}</strong>
+          <strong>{sailor(s, 0)}</strong>
+          <span dir="ltr">
+            {s.rules.bestOf > 1 ? f('seriesPoints', { a: s.wins[0], b: s.wins[1] }) : t('fleetClash.vs')}
+          </span>
+          <strong>{sailor(s, 1)}</strong>
         </div>
         <Rulebook s={s} />
       </div>
@@ -316,7 +321,7 @@ export default function Fleet() {
       <header className="fc-header">
         {s ? (
           <button
-            aria-label="Leave"
+            aria-label={t('common.leave')}
             className="fc-square"
             onClick={() =>
               s.phase === 'summary' || s.phase === 'lobby' || s.phase === 'invalid'
@@ -327,29 +332,37 @@ export default function Fleet() {
             <ArrowLeft />
           </button>
         ) : (
-          <a className="fc-link" href="./" aria-label="Game menu">
+          <a className="fc-link" href="./" aria-label={t('common.menu')}>
             <LayoutGrid />
-            Games
+            {t('common.games')}
           </a>
         )}
         {s ? (
           <span className="fc-status">
             <Radio />
-            {s.mode === 'online' ? c.status.link : s.mode === 'ai' ? 'AI battle' : 'Local battle'}
+            {s.mode === 'online'
+              ? t('connection.' + c.status.link)
+              : s.mode === 'ai'
+                ? t('fleetClash.aiMatch')
+                : t('fleetClash.localMatch')}
           </span>
         ) : (
           <span className="fc-profile">
             {o.icon ? <Anchor /> : <Ship />}
-            {o.title ? 'Admiral ' : ''}
-            {c.me}
+            {o.title ? f('admiral', { name: player(c.me) }) : player(c.me)}
           </span>
         )}
+        <Language />
         {s && (
-          <button className="fc-square" onClick={() => c.open('help')} aria-label="How to play">
+          <button className="fc-square" onClick={() => c.open('help')} aria-label={t('common.help')}>
             <BookOpen />
           </button>
         )}
-        <button className="fc-square" onClick={() => c.open('settings')} aria-label="Settings">
+        <button
+          className="fc-square"
+          onClick={() => c.open('settings')}
+          aria-label={t('common.settings')}
+        >
           <Settings />
         </button>
       </header>

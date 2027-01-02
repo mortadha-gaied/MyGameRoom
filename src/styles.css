@@ -481,11 +481,11 @@ input.code {
   gap: 10px;
   font-weight: 650;
   min-height: 54px;
-  text-align: left;
+  text-align: start;
 }
 .setting span {
   color: var(--dim);
-  margin-left: auto;
+  margin-inline-start: auto;
   max-width: 42%;
 }
 .setting svg {
@@ -578,7 +578,7 @@ input.code {
 .row {
   display: grid;
   align-items: center;
-  text-align: left;
+  text-align: start;
   min-height: 44px;
   grid-template-columns: 22px 1fr 1fr;
   padding: 5px 8px;

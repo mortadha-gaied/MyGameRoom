@@ -1,10 +1,20 @@
-# Game Room
+# Duel Arena
 
-[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
+[Choose your game](https://mortadha-gaied.github.io/MyGameRoom/) · [Digit Duel](https://mortadha-gaied.github.io/MyGameRoom/?game=digit) · [Fleet Clash](https://mortadha-gaied.github.io/MyGameRoom/?game=fleet) · [Higher or Lower](https://mortadha-gaied.github.io/MyGameRoom/?game=higher) · [Deployments](https://github.com/mortadha-gaied/MyGameRoom/actions/workflows/pages.yml)
 
-Two original browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Digit Duel also has solo practice. No registration, subscriptions, payment details, API keys or application server are required.
+Three original browser games in one installable app. Play online with a friend, take turns on the same device, or challenge the computer. Both number games also have solo practice. No registration, subscriptions, payment details, API keys or application server are required.
 
-Choose a cover in the game menu. The profile and theme apply to both games. Each game has separate match state and stats. Use the grid icon on either home screen to switch games.
+Choose a cover in the game menu. The profile and theme apply across games. Each game has separate match state and stats. Use the grid icon on any game’s home screen to switch games.
+
+## Higher or Lower
+
+Choose a preset or **Custom** for any length from 1 through 9. Quick uses 2 digits, Easy 3, Normal 4, Hard 6 and Extreme 9. The valid range appears before play. For example, a four-digit secret must be between 1000 and 9999. Repeats are allowed. Zero cannot be the first digit. The host sets the length and optional range assistance for both players.
+
+Pick a secret on the keypad or generate one with **Random number**. Use the eye to hide or reveal your input, then lock the number. Each device keeps its own secret. Enter guesses independently. When both players lock a guess, the devices exchange guesses and compute feedback. An up arrow means the secret is higher, a down arrow means it is lower, and a check means correct. A simultaneous solve is a draw.
+
+Use the history tabs to see completed rounds. Assistance narrows the bounds after each clue without picking the next number. A match report includes both secrets, history, round count, time from both players being ready, and personal results. A rematch retains the settings. The lobby button returns to the game's setup screen.
+
+Play online with a friend, pass one device between players, play solo against a random target or race the computer. AI difficulty is independent of the digit preset. Easy samples uniformly from the remaining interval, Medium samples near its center, and Hard uses binary search. Only previous guesses and comparisons inform the AI.
 
 ## Fleet Clash
 
@@ -16,28 +26,28 @@ Pick a class, then tap a cell to place the ship starting there. Drag from the ro
 
 The default 9 × 9 fleet has a Dreadnought (5), Assault Cruiser (4), Shadow Submarine (3), Escort Frigate (3), Patrol Vessel (2) and Interceptor (2). Each section can take one hit.
 
-- First turn is random. Each player takes one action, then control changes even on a hit.
-- Tap **Enemy waters** to aim, review the highlighted area and confirm. Switch to **My fleet** to see incoming damage or use defensive abilities.
-- A dot marks a miss, a cross marks a hit, and a flame marks a destroyed ship. A shield means the hit was absorbed. A plus marks a repaired section. Blocked and repaired cells can be attacked again. Area attacks skip resolved cells and cannot cross the edge.
+- First turn is random. Take one action per turn. A hit alone gives no extra turn.
+- The board shows **Enemy Fleet** for aiming and **My Fleet** while defending. An incoming shot briefly highlights every affected coordinate. The two tabs override automatic switching until the next action. Choosing a mine switches to your own grid. A manual switch preserves a pending selection.
+- A dot marks a miss, a cross marks a hit and a flame marks a destroyed ship. A spiked marker is your hidden mine. A bomb marks a detonated mine. Each resolved cell is ineligible for further attacks.
 - Easy highlights cells next to hits. Medium suggests continuations of aligned hits. Hard hides these hints. The hints use public marks only.
 - Destroy all enemy ships to win. After verification, switch between both fleets to inspect each side’s battle report. Request a rematch or play the next battle in a series.
 
 ### Battle rules
 
-Standard Battle allows one free shot per turn. Tactical Battle adds energy and abilities. The default starting reserve is 3 energy, plus 1 at the start of every own turn, capped at 8. An ability replaces the attack. Cooldowns count subsequent turns belonging to the player who used the ability.
+Standard gives each player a free single shot per turn. Tactical adds four special abilities. Both players have the same rules. By default, each starts with 3 energy and gains 1 at the start of a normal turn, up to 8. An ability replaces the shot and costs energy once. Defaults and limits live in [src/fleet/rules.ts](src/fleet/rules.ts).
 
-| Ability | Cost | Cooldown | Uses per battle | Effect |
-| --- | ---: | ---: | --- | --- |
-| Sonar Scan | 2 | 1 | Unlimited | Counts intact sections in a 3 × 3 area without identifying their positions. |
-| Torpedo | 3 | 1 | Unlimited | Strikes three consecutive cells rightward or downward. |
-| Cluster Strike | 5 | 2 | 2 | Strikes the center and its four orthogonal neighbors. |
-| Energy Shield | 3 | 2 | Unlimited | Blocks the next damaging hit on one surviving ship. Expires after two enemy turns. |
-| Recon Drone | 2 | 0 | Unlimited | Reports whether a row or column contains any intact sections. |
-| Emergency Repair | 4 | 1 | 2 | Restores a hit on a surviving ship and announces that coordinate. |
+| Ability | Cost | Action |
+| --- | ---: | --- |
+| Radar | 2 | Count intact sections in a 3 × 3 area clipped at the edges. Mines do not count. The center keeps the latest number. A dashed amber ring indicates a later hit within the area. The log keeps all readings. |
+| Line Strike | 5 | Preview an entire horizontal row and attack all unresolved cells. |
+| Bomb Fire | 4 | Select any five distinct unresolved cells. Tap again to deselect. If fewer than five remain, select all of them. |
+| Sea Mine | 3 | Place a private mine in untouched open water on your own board. Each side may have two active mines. |
+
+A mine explodes once and does no ship damage. Each attack that triggers one or more mines grants their owner one extra turn after their next normal action. That second turn earns no energy. If a counter-mine triggers during an earned pair, the current pair finishes first. All shots, losses and mine effects resolve together. Victory takes precedence over any further turns.
 
 Expand **Custom battle** to choose any nonempty subset of the six ship classes, turn duration, and best of 1, 3 or 5. Grid sizes are 7, 9 and 12. For tactical games, choose starting energy, income, capacity, available abilities, costs, cooldowns and limits. Zero uses in a ruleset means unlimited. The optional timer fires a random valid shot at expiry. The acting device drives the timer. Recovery starts a fresh turn timer, and temporary disconnections never count as losses.
 
-Easy AI samples unexplored cells and occasionally uses a legal ability. Medium pursues nearby hits and likely ship orientation. Hard scores possible remaining placements, weights scan results, and considers multi-cell damage, energy, shields and repairs. AI selection takes the public battle record and its own fleet. It receives no opposing fleet layout.
+Easy AI samples unexplored cells and occasionally uses a legal ability. Medium pursues nearby hits and likely ship orientation. Hard scores possible remaining placements, weights scan results, and considers multi-cell damage, energy and mine placement. AI selection takes the public battle record and its own fleet. It uses no opposing fleet layout or hidden mine locations.
 
 Fleet statistics include wins, accuracy, ships sunk, favorite ability, longest winning streak and average duration. Accuracy counts individual shots, including each unresolved section of a multi-cell attack. Finishing battles unlocks optional paint, ocean, title, emblem and reticle styles in Settings. They confer no gameplay advantage. Settings also control synthesized sound effects, vibration, animation intensity and reduced motion. No background music is included.
 
@@ -53,6 +63,18 @@ For example, guessing **1537** against **5831** gives one exact match, two mispl
 
 Solo mode generates a random secret. Local 2P uses handover screens and private entries on one device. The AI starts with 4,536 valid possibilities. Medium chooses a remaining candidate, Easy sometimes explores with only the last clue, and Hard samples guesses to minimize the expected remaining pool. The AI receives only its own prior guesses and clues.
 
+## Languages and accessibility
+
+Choose the globe on the game picker, in a game or in Settings. Language changes re-render the current view without restarting the connection or the match. Each browser stores its own preference under `arena-language`. Room messages contain game identifiers and values. The protocol never negotiates an interface language.
+
+- [src/locales/en.json](src/locales/en.json) is the English master.
+- [src/locales/fr.json](src/locales/fr.json) contains the French interface.
+- [src/locales/ar.json](src/locales/ar.json) contains all Tunisian Arabic (Derja) copy. Edit this file directly to correct wording, keeping keys and double-brace parameters intact.
+
+[src/i18n.tsx](src/i18n.tsx) loads the catalogs with Vite, selects plural forms using `Intl.PluralRules`, interpolates values and falls back to English. Each language supplies its own name and document direction. Arabic uses a bundled Noto Sans Arabic font. Coordinates, room codes, guesses and keypads stay left-to-right. Under Fleet Clash settings choose **Reduce motion** or set animation intensity to Off. Animations never advance turns.
+
+To add a language, copy `en.json` to a file with a valid language tag such as `es.json` in the same folder. Set `language.name` to the native name and `language.direction` to `ltr` or `rtl`. Translate every value, including the plural forms. Keep all placeholders unchanged. Run `npm run locales` and rebuild. The menu and localized installation manifests are generated automatically. The validator checks JSON, empty strings, missing and extra keys, placeholders, simple untranslated phrases, JSX copy and static lookup keys. Review warnings and test the translation on a narrow screen.
+
 ## Run locally
 
 Use Node.js 24 and npm.
@@ -66,10 +88,11 @@ Open the Vite URL under `/MyGameRoom/`. Use HTTPS or localhost for Web Crypto, c
 
 | Command | Purpose |
 | --- | --- |
+| `npm run locales` | Check every catalog against English and scan user-facing JSX |
 | `npm run lint` | Check the TypeScript source with ESLint |
 | `npm run typecheck` | Check TypeScript without emitting code |
 | `npm test` | Run Vitest game, AI, storage, invitation and protocol tests |
-| `npm run build` | Build both games and the versioned offline cache in `dist/` |
+| `npm run build` | Build all three games and the versioned offline cache in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `node scripts/art.mjs` | Recreate the pixel landscapes and app icons |
 
@@ -82,7 +105,7 @@ npm run test:e2e
 npm run test:e2e -- --browser=webkit
 ```
 
-Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state and local handovers. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since both games test the system clipboard.
+Playwright starts the preview server on port 4173 or reuses one. The default tests disconnect the browser after installation, exercise the picker, keypad, fleet placement, AI, settings, saved state and local handovers. The public PeerJS tests are opt-in. They use isolated Chromium contexts to test invitations, room occupancy, recovery, match verification and rematches. Run them sequentially since the invitation tests share the system clipboard.
 
 ```powershell
 $env:LIVE_PEER='1'
@@ -95,23 +118,25 @@ For a device check, host a game on Wi-Fi and scan the invitation from a phone us
 
 ## Architecture and trust
 
-- `src/main.tsx` and `src/Hub.tsx` select either game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet`. No server-side rewrites are needed.
-- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the two games.
+- `src/main.tsx` and `src/Hub.tsx` select a game through a query parameter. Existing Digit Duel links with only a room code still work. Fleet links add `game=fleet` and Higher or Lower links add `game=higher`. No server-side rewrites are needed.
+- `src/multiplayer/transport.ts` manages PeerJS, two-seat reservations, versioned handshakes, ordered messages, heartbeats and reconnection. Separate PeerJS ID prefixes isolate the three games.
 - `src/fleet/rules.ts` handles placement, targeting and configuration. `engine.ts` enforces energy, damage, turns and replay. `protocol.ts` handles hidden state and verification. `ai.ts`, `useFleet.ts`, `stats.ts` and the visual components separate decisions, browser state, persistence and rendering.
-- Digit Duel uses `src/game/` for scoring, AI, commitments and offline rounds. The Digit Duel adapter, protocol and match state live in `src/multiplayer/`. Screens, hooks, shared types, assets, utilities and persistence have separate directories under `src/`.
+- Both number games use `src/game/` for scoring, AI, commitments and offline rounds. The shared number-game adapter, protocol and match state live in `src/multiplayer/`. Screens, hooks, shared types, assets, utilities and persistence have separate directories under `src/`.
 - React, TypeScript, Vite and Tailwind CSS build the static app. The cover illustrations were generated for this project. Game boards and ship silhouettes use CSS and SVG. Fontsource provides local fonts. Interface icons use Lucide. Short game effects use Web Audio.
 
 ### Match verification
 
 The room host reserves a random peer ID using the public PeerJS service. A public STUN server assists address discovery. Ordered WebRTC data channels carry gameplay directly between devices. A new visitor cannot replace the reserved second seat. Share invitations only with trusted players since direct connections can expose network addresses.
 
-Digit Duel exchanges salted SHA-256 commitments before play. Locks contain no digits. Both players must lock before guesses are sent. Each device scores the incoming guess locally and sends aggregate counts. After a terminal round each device checks the revealed secret and salt and recomputes its received clues.
+Both number games exchange salted SHA-256 commitments before play. Locks contain no digits. Both players must lock before guesses are sent. Each device scores the incoming guess locally and sends either aggregate counts or a comparison identifier. After a terminal round each device checks the revealed secret and salt and recomputes its received clues.
 
-Fleet Clash exchanges salted SHA-256 commitments to the initial placements. The first turn comes from combining bits of both digests. A match ID, turn number, action ID and per-sender sequence identify each order and report. Defenders resolve attacks locally. Normal play transmits only orders and public reports. A shield order hides its chosen ship. At battle end, peers reveal their original fleets, salts and private shield choices. Each device checks the digest and replays the action log to verify targeting, damage, scans, ability costs, limits, cooldowns and the winner. Both must acknowledge verification before a result counts. Rematches create a new match ID and fresh commitments.
+Fleet Clash exchanges salted SHA-256 commitments to the initial placements. The first turn comes from combining bits of both digests. A match ID, turn number, action ID and per-sender sequence identify each order and report. Defenders resolve attacks locally. Normal play transmits only orders and public reports. A mine order sends a salted SHA-256 commitment bound to the match, turn and owner. The coordinate and salt stay private until the final reveal. At battle end each device verifies the fleets and mine commitments and replays the action log to check placement legality, damage, scans, costs, limits, cooldowns, detonations, bonus turns and victory. Both must acknowledge verification before a result counts. Rematches create a new match ID and fresh commitments.
 
 These are casual games. A modified browser can withhold a move, exploit local information, use a solver or abandon a match. Verification can detect inconsistent reveals and results but cannot guarantee honest play. Timers have no trusted server clock. Anyone with device access could inspect browser storage or memory.
 
 ### Recovery and network limits
+
+The four-ability Fleet protocol uses a new move schema. Older in-progress Fleet battles cannot be resumed with this version. Both players should update before joining. Existing links, profiles, statistics and cosmetic unlocks are retained.
 
 Each tab stores its active game and ordered outgoing messages in session storage. Heartbeats run every four seconds. On interruption the client tries to reconnect with backoff and exchanges sequence offsets to replay missing packets. Refresh the same tab to resume. Closing the tab, clearing site data, prolonged mobile suspension or losing a reserved peer ID may prevent recovery.
 
@@ -121,8 +146,8 @@ Preferences and personal statistics remain in local storage. Completed games cou
 
 ## Install and deploy
 
-Visit the hosted game picker once online to cache both games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows Digit Duel alone, close all old tabs and reopen the site after the update downloads.
+Visit the hosted game picker once online to cache all three games, their scripts, fonts and artwork. On Android Chrome select Install app or Add to Home screen. On iPhone Safari choose Share and Add to Home Screen. The standalone app opens the game picker. AI, local games and solo practice work offline. Online rooms need internet access. If a previous installation still shows an older menu, close all old tabs and reopen the site after the update downloads.
 
-In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, lints, checks types, runs Vitest and builds both games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
+In **Settings → Pages**, select **GitHub Actions**. The [workflow](.github/workflows/pages.yml) installs dependencies, checks translations, lints, checks types, runs Vitest and builds all three games on main pushes and pull requests. Successful main builds deploy with GitHub’s built-in workflow identity. No custom API secrets are needed.
 
 Vite defaults to `/MyGameRoom/`. CI derives `PAGES_BASE` from the repository name. For root hosting set `PAGES_BASE=/` at build time. The manifest uses relative scope. The service worker caches only same-scope static resources and keeps its existing cache namespace for upgrades.

@@ -1,3 +1,5 @@
+import { Range } from '../components/Higher'
+import { t } from '../i18n'
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Check, Copy, Link2, Share2, WifiOff } from 'lucide-react'
@@ -8,7 +10,7 @@ import { invitationURL } from '../utils/invitation'
 export function Lobby({ game, c }: { game: Network; c: Controller }) {
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
-  const invite = invitationURL(location.href, game.code)
+  const invite = invitationURL(location.href, game.code) + (game.higher ? '&game=higher' : '')
   const { link, reason } = c.status
   const waiting = link === 'waiting' && c.online
   const issue = ['error', 'left', 'retrying'].includes(link) || !c.online
@@ -25,8 +27,11 @@ export function Lobby({ game, c }: { game: Network; c: Controller }) {
     if (!navigator.share) return copy(invite)
     try {
       await navigator.share({
-        title: 'Digit Duel',
-        text: 'Join my Digit Duel room ' + game.code,
+        title: t(game.higher ? 'home.higher' : 'home.digit'),
+        text: t('lobby.message', {
+          game: t(game.higher ? 'home.higher' : 'home.digit'),
+          code: game.code,
+        }),
         url: invite,
       })
     } catch (e) {
@@ -39,35 +44,36 @@ export function Lobby({ game, c }: { game: Network; c: Controller }) {
         <>
           <span className="eyebrow">
             <span className="pulse" />
-            Waiting for opponent
+            {t('common.opponent')}
           </span>
-          <h2>Invite a friend</h2>
-          <p>Scan the QR code or share your room code.</p>
+          <h2>{t('lobby.invite')}</h2>
+          <p>{t('lobby.scan')}</p>
+          {game.higher && <Range rules={game.higher} />}
           <QRCodeSVG
             value={invite}
             size={166}
             marginSize={3}
             level="M"
-            title="Room invitation QR code"
+            title={t('lobby.qr')}
             className="rounded-xl"
           />
-          <button className="room-code" onClick={() => copy(game.code)} aria-label="Copy room code">
-            <strong>{game.code}</strong>
+          <button className="room-code" onClick={() => copy(game.code)} aria-label={t('lobby.copy')}>
+            <strong dir="ltr">{game.code}</strong>
             {copied === game.code ? <Check /> : <Copy />}
           </button>
           <div className="flex w-full gap-3">
             <button className="choice flex-1" onClick={() => copy(invite)}>
               <Link2 size={18} />
-              {copied === invite ? 'Copied!' : 'Copy link'}
+              {copied === invite ? t('lobby.copied') : t('lobby.link')}
             </button>
             <button className="primary flex-1" onClick={share}>
               <Share2 size={17} />
-              Share
+              {t('lobby.share')}
             </button>
           </div>
           {manual && (
             <input
-              aria-label="Copy invitation"
+              aria-label={t('lobby.copyInvite')}
               readOnly
               onFocus={(e) => e.target.select()}
               value={manual}
@@ -79,31 +85,24 @@ export function Lobby({ game, c }: { game: Network; c: Controller }) {
           <WifiOff className="mx-auto" size={40} />
           <h2>
             {!c.online
-              ? 'You’re offline'
+              ? t('connection.offline')
               : link === 'retrying'
-                ? 'Reconnecting…'
+                ? t('connection.retrying')
                 : link === 'left'
-                  ? 'Opponent left'
-                  : 'Connection issue'}
+                  ? t('connection.left')
+                  : t('connection.error')}
           </h2>
-          <p>
-            {!c.online
-              ? 'Online rooms need internet access. Solo, AI and local play are available offline.'
-              : reason}
-          </p>
+          <p>{!c.online ? t('connection.fallback') : t('connection.' + reason)}</p>
           {link !== 'left' && (
             <>
-              <p className="text-sm">
-                Keep the game open on both devices. If a direct connection fails, try switching between
-                Wi-Fi and mobile data or disabling a VPN.
-              </p>
+              <p className="text-sm">{t('connection.tips')}</p>
               <button className="primary w-full" disabled={!c.online} onClick={c.retry}>
-                Retry connection
+                {t('connection.retry')}
               </button>
             </>
           )}
           <button className="choice w-full" disabled={!c.online} onClick={() => c.startRoom()}>
-            Create new room
+            {t('lobby.another')}
           </button>
         </>
       ) : (
@@ -111,16 +110,16 @@ export function Lobby({ game, c }: { game: Network; c: Controller }) {
           <div className="spinner" />
           <h2>
             {game.remote
-              ? 'Restoring match…'
+              ? t('lobby.restoring')
               : game.role === 'host'
-                ? 'Creating room…'
-                : 'Joining room…'}
+                ? t('lobby.creating')
+                : t('lobby.joining')}
           </h2>
-          <p>Connecting to room {game.code}</p>
+          <p>{t('lobby.connecting', { code: game.code })}</p>
         </>
       )}
       <button className="quiet" onClick={c.home}>
-        {game.remote ? 'Abandon match' : 'Back home'}
+        {game.remote ? t('lobby.abandon') : t('common.back')}
       </button>
     </div>
   )

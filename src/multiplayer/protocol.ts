@@ -1,4 +1,5 @@
-import { valid, type Score, randomIndex } from '../game/numbers'
+import { valid, randomIndex } from '../game/numbers'
+import { validLength, validNumber, type Clue, type HigherRules } from '../game/higher'
 export const VERSION = 1
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export const roomCode = () =>
@@ -7,10 +8,11 @@ export const validCode = (value: string) =>
   value.length === 6 && [...value].every((c) => alphabet.includes(c))
 export const peerId = (code: string) => 'digitduel-room-' + code
 export type Move =
+  | { kind: 'setup'; rules: HigherRules }
   | { kind: 'commit'; hash: string }
   | { kind: 'lock' | 'rematch' | 'invalid' | 'verified' }
   | { kind: 'guess'; digits: string }
-  | { kind: 'score'; feedback: Score }
+  | { kind: 'score'; feedback: Clue }
   | { kind: 'reveal'; digits: string; salt: string }
 
 export interface Packet {
@@ -41,9 +43,14 @@ function count(x: unknown): x is number {
 function id(x: unknown) {
   return typeof x === 'string' && /^[a-f0-9]{32}$/.test(x)
 }
-function validMove(x: unknown): x is Move {
+function validMove(x: unknown, higher: boolean): x is Move {
   if (!object(x)) return false
+  const number = (v: unknown) => (higher ? typeof v === 'string' && validNumber(v, v.length) : valid(v))
   switch (x.kind) {
+    case 'setup':
+      return (
+        higher && object(x.rules) && validLength(x.rules.digits) && typeof x.rules.assist === 'boolean'
+      )
     case 'lock':
     case 'rematch':
     case 'invalid':
@@ -52,11 +59,12 @@ function validMove(x: unknown): x is Move {
     case 'commit':
       return typeof x.hash === 'string' && /^[a-f0-9]{64}$/.test(x.hash)
     case 'guess':
-      return valid(x.digits)
+      return number(x.digits)
     case 'reveal':
-      return valid(x.digits) && id(x.salt)
+      return number(x.digits) && id(x.salt)
     case 'score': {
       const f = x.feedback
+      if (higher) return f === 'HIGHER' || f === 'LOWER' || f === 'CORRECT'
       return (
         object(f) &&
         count(f.exact) &&
@@ -70,7 +78,8 @@ function validMove(x: unknown): x is Move {
   }
 }
 
-export function isMessage(x: unknown): x is Message {
+export const isHigherMessage = (x: unknown): x is Message => isMessage(x, true)
+export function isMessage(x: unknown, higher = false): x is Message {
   if (!object(x) || x.v !== VERSION) return false
   switch (x.type) {
     case 'hello':
@@ -97,7 +106,7 @@ export function isMessage(x: unknown): x is Message {
         x.seq > 0 &&
         count(x.round) &&
         x.round > 0 &&
-        validMove(x.move)
+        validMove(x.move, higher)
       )
     default:
       return false

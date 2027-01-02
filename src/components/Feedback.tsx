@@ -1,11 +1,11 @@
+import { t } from '../i18n'
 import type { Score } from '../game/numbers'
 import type { Round } from '../types/game'
-import type { Attempt } from '../game/ai'
+import type { Guess as Attempt } from '../game/higher'
 
 export function Feedback({ value }: { value: Score }) {
   const { exact, misplaced } = value
-  const description =
-    exact + ' exact, ' + misplaced + ' misplaced, ' + (4 - exact - misplaced) + ' absent'
+  const description = t('digitDuel.score', { exact, misplaced, absent: 4 - exact - misplaced })
   return (
     <span className="dots" role="img" title={description} aria-label={description}>
       {[0, 1, 2, 3].map((i) => (
@@ -19,15 +19,15 @@ export function Legend() {
     <div className="legend flex justify-center flex-wrap gap-x-4 gap-y-1">
       <span>
         <i className="exact" />
-        Exact
+        {t('digitDuel.exact')}
       </span>
       <span>
         <i className="misplaced" />
-        Misplaced
+        {t('digitDuel.misplaced')}
       </span>
       <span>
         <i className="absent" />
-        Absent
+        {t('digitDuel.absent')}
       </span>
     </div>
   )
@@ -36,8 +36,8 @@ export function Legend() {
 function Entry({ attempt }: { attempt: Attempt }) {
   return (
     <div className="attempt">
-      <b>{attempt.digits}</b>
-      <Feedback value={attempt.feedback} />
+      <b dir="ltr">{attempt.digits}</b>
+      {typeof attempt.feedback !== 'string' && <Feedback value={attempt.feedback} />}
     </div>
   )
 }
@@ -54,14 +54,14 @@ export function History({
   rival: string
 }) {
   return (
-    <section className="history" aria-label="Guess history">
+    <section className="history" aria-label={t('numbers.history')}>
       <div className="row headrow">
-        <span>#</span>
-        <span>Your guess</span>
+        <span>{t('numbers.roundLabel')}</span>
+        <span>{t('numbers.yourGuess')}</span>
         {!solo && <span className="truncate">{rival}</span>}
       </div>
       <div className="scroll" tabIndex={rounds.length > 2 ? 0 : undefined}>
-        {!rounds.length && <p className="p-3 text-sm text-center">Your guesses will appear here</p>}
+        {!rounds.length && <p className="p-3 text-sm text-center">{t('numbers.empty')}</p>}
         {[...rounds].reverse().map((r, i) => (
           <div key={rounds.length - i} className="row">
             <span>{rounds.length - i}</span>

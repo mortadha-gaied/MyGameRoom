@@ -14,11 +14,6 @@ export const baseStats = {
   recent: [] as string[],
 }
 export type Stats = typeof baseStats
-export const accuracy = (shots: number, hits: number) => Math.round((100 * hits) / (shots || 1)) + '%'
-export function duration(ms: number) {
-  const s = Math.max(0, Math.round(ms / 1000))
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
-}
 export const favorite = (stats: Stats) =>
   [...powers]
     .sort((a, b) => (stats.powers[b] || 0) - (stats.powers[a] || 0))

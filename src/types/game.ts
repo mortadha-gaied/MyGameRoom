@@ -1,17 +1,20 @@
-import type { Difficulty, Attempt } from '../game/ai'
-import type { Score } from '../game/numbers'
+import type { Difficulty } from '../game/ai'
+import type { Clue, Guess, HigherRules } from '../game/higher'
 import type { Packet } from '../multiplayer/protocol'
 
 export type Mode = 'online' | 'solo' | 'ai' | 'local'
 export type Result = 'win' | 'loss' | 'draw' | 'invalid'
 export interface Round {
-  mine: Attempt
-  theirs?: Attempt
+  mine: Guess
+  theirs?: Guess
 }
 
 export interface Match {
   id: string
   mode: Mode
+  higher?: HigherRules
+  started?: number
+  ended?: number
   difficulty: Difficulty
   name: string
   rival: string
@@ -38,7 +41,8 @@ export interface Network extends Match {
   otherLocked: boolean
   otherGuess: string
   sentGuess: boolean
-  receivedScore?: Score
+  receivedScore?: Clue
+  configured?: boolean
   verifying: boolean
   again: boolean
   requested: boolean

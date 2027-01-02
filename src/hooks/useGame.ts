@@ -10,18 +10,28 @@ import { save, load, record, defaults, initialStats, type Preferences } from '..
 
 export type Panel =
   'profile' | 'settings' | 'help' | 'stats' | 'join' | 'ai' | 'local' | 'leave' | 'install' | null
+import { defaultRules, type HigherRules } from '../game/higher'
+const higher = new URL(location.href).searchParams.get('game') === 'higher'
+const matchKey = higher ? 'higher-game' : 'game'
+const statKey = higher ? 'higher-stats' : 'stats'
+const route = higher ? '?game=higher' : '?game=digit'
 const invitation = invitationCode(location.href)
 function restore(): Game | null {
-  const saved = load<Game | null>('game', null, true)
+  const saved = load<Game | null>(matchKey, null, true)
   if (invitation && (saved?.mode !== 'online' || saved.code !== invitation)) return null
   return saved
 }
 
 export function useGame() {
+  const [rules, updateRules] = useState(() => load('higher-rules', defaultRules))
+  function setRules(next: HigherRules) {
+    save('higher-rules', next)
+    updateRules(next)
+  }
   const [game, setGame] = useState<Game | null>(restore)
   const [status, setStatus] = useState<Status>({ link: 'connecting', reason: '' })
   const [prefs, setPrefs] = useState(() => load('prefs', defaults))
-  const [stats, setStats] = useState(() => load('stats', initialStats))
+  const [stats, setStats] = useState(() => load(statKey, initialStats))
   const [panel, open] = useState<Panel>(!game && invitation ? 'join' : null)
   const room = useRef<Room | null>(null)
   const [online, setOnline] = useState(navigator.onLine)
@@ -32,12 +42,12 @@ export function useGame() {
     setPrefs(p)
   }
   function accept(next: Game | null) {
-    save('game', next, true)
+    save(matchKey, next, true)
     setGame(next)
     if (next?.result && next.result !== 'invalid') {
       setStats((prev) => {
-        const value = record(load('stats', prev), next)
-        save('stats', value)
+        const value = record(load(statKey, prev), next)
+        save(statKey, value)
         return value
       })
     }
@@ -59,17 +69,18 @@ export function useGame() {
       newRoom(
         code ? 'guest' : 'host',
         code || roomCode(),
-        nickname.trim() || (code ? 'Player 2' : 'Player 1')
+        nickname.trim() || (code ? 'Player 2' : 'Player 1'),
+        higher ? rules : undefined
       )
     )
   }
   function start(mode: Offline['mode'], difficulty?: Difficulty, second?: string, first = name) {
     open(null)
-    accept(offline(mode, first, difficulty, second))
+    accept(offline(mode, first, difficulty, second, higher ? rules : undefined))
   }
   function submit(digits: string) {
     if (!game) return
-    if (game.mode === 'online') room.current?.play(digits)
+    if (game.mode === 'online') room.current?.play(digits, game)
     else accept(playOffline(game, digits))
     if (prefs.vibrate) navigator.vibrate?.(22)
   }
@@ -78,15 +89,15 @@ export function useGame() {
     room.current = null
     accept(null)
     open(null)
-    history.replaceState(null, '', '?game=digit')
+    history.replaceState(null, '', route)
   }
   function again() {
     if (!game) return
     if (game.mode === 'online') room.current?.again()
-    else start(game.mode, game.difficulty, game.rival)
+    else accept(offline(game.mode, game.name, game.difficulty, game.rival, game.higher))
   }
   useEffect(() => {
-    if (invitation) history.replaceState(null, '', '?game=digit')
+    if (invitation) history.replaceState(null, '', route)
     if (game?.mode === 'online') runNetwork(game)
     const connected = () => {
       setOnline(true)
@@ -110,6 +121,9 @@ export function useGame() {
     }
   }, [])
   return {
+    higher,
+    rules,
+    setRules,
     game,
     status,
     prefs,

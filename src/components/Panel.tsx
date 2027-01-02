@@ -1,3 +1,4 @@
+import { t, Language, player } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   X,
@@ -18,15 +19,15 @@ import { Pixel } from '../assets/Pixel'
 import type { Difficulty } from '../game/ai'
 
 const titles = {
-  profile: 'Your nickname',
-  join: 'Join Room',
-  help: 'How to Play',
-  stats: 'Personal stats',
-  settings: 'Settings',
-  ai: 'Play vs AI',
-  local: 'Local 2P',
-  leave: 'Leave game?',
-  install: 'Install Game Room',
+  profile: 'settings.profile',
+  join: 'lobby.join',
+  help: 'common.help',
+  stats: 'statistics.title',
+  settings: 'common.settings',
+  ai: 'common.ai',
+  local: 'common.local',
+  leave: 'results.exit',
+  install: 'settings.installTitle',
 }
 export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelName> }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -45,9 +46,9 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
   const total = wins + losses + draws
   const nickname = (
     <label>
-      Nickname <small>(optional)</small>
+      {t('common.optional')}
       <input
-        placeholder={panel === 'join' ? 'Player 2' : 'Player 1'}
+        placeholder={t(panel === 'join' ? 'common.p2' : 'common.p1')}
         maxLength={18}
         autoComplete="off"
         value={name}
@@ -66,39 +67,46 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
     >
       <div className="card panel stack">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="panelTitle">{titles[panel]}</h2>
-          <button aria-label="Close" className="close" onClick={close}>
+          <h2 id="panelTitle">{t(titles[panel])}</h2>
+          <button aria-label={t('common.close')} className="close" onClick={close}>
             <X />
           </button>
         </div>
-        {panel === 'help' && (
+        {panel === 'help' && c.higher && (
           <>
-            <p>
-              Choose a secret of four different digits. The first digit must be 1–9. Once locked, your
-              secret stays the same.
-            </p>
-            <p>Guess your rival’s secret. Both guesses stay hidden until both players lock in.</p>
+            <p>{t('higherOrLower.help')}</p>
+            <p>{t('numbers.how')}</p>
+            <p>{t('higherOrLower.clues')}</p>
+            <p>{t('higherOrLower.guide')}</p>
+            <button className="primary" onClick={close}>
+              {t('common.ack')}
+            </button>
+          </>
+        )}
+        {panel === 'help' && !c.higher && (
+          <>
+            <p>{t('digitDuel.rules')}</p>
+            <p>{t('numbers.how')}</p>
             <div className="inset stack">
               <div className="flex justify-between">
-                <span>Secret</span>
-                <strong className="tracking-widest">5831</strong>
+                <span>{t('numbers.secret')}</span>
+                <strong className="tracking-widest" dir="ltr">
+                  {t('digitDuel.exampleSecret')}
+                </strong>
               </div>
               <div className="flex items-center justify-between">
-                <span>Guess</span>
-                <strong className="tracking-widest">1537</strong>
+                <span>{t('numbers.guess')}</span>
+                <strong className="tracking-widest" dir="ltr">
+                  {t('digitDuel.exampleGuess')}
+                </strong>
                 <Feedback value={{ exact: 1, misplaced: 2 }} />
               </div>
               <Legend />
             </div>
-            <p>
-              One digit is in the right place, two belong elsewhere, and one is absent. Dots are grouped
-              by color and never point to individual digits.
-            </p>
-            <p>
-              Get four exact matches to win. If both players solve it in the same round, it’s a draw.
-            </p>
+            <p>{t('digitDuel.example')}</p>
+            <p>{t('digitDuel.solve')}</p>
             <button className="primary" onClick={close}>
-              Got it
+              {t('common.ack')}
             </button>
           </>
         )}
@@ -115,7 +123,7 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
               <Pixel name="cat" size={62} />
             </div>
             {nickname}
-            <button className="primary">Save nickname</button>
+            <button className="primary">{t('settings.save')}</button>
           </form>
         )}
         {panel === 'join' && (
@@ -130,12 +138,13 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
             }}
           >
             <label>
-              Room code
+              {t('lobby.code')}
               <input
+                dir="ltr"
                 className="code"
                 value={code}
                 maxLength={6}
-                placeholder="K7M4P2"
+                placeholder={t('lobby.example')}
                 autoComplete="off"
                 spellCheck={false}
                 autoCapitalize="characters"
@@ -149,13 +158,11 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               />
             </label>
-            {code && !validCode(code) && (
-              <p className="hint">Use 6 letters or digits, excluding I, O, 0 and 1.</p>
-            )}
+            {code && !validCode(code) && <p className="hint">{t('lobby.invalid')}</p>}
             {nickname}
-            {!c.online && <p>Connect to the internet to join a room.</p>}
+            {!c.online && <p>{t('lobby.needNet')}</p>}
             <button disabled={!c.online || !validCode(code)} className="primary">
-              Join Room
+              {t('lobby.join')}
             </button>
           </form>
         )}
@@ -164,7 +171,7 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
             <div className="mx-auto">
               <Pixel name="bot" size={58} />
             </div>
-            <p>Pick a difficulty and race the computer to crack the code.</p>
+            <p>{t('numbers.level')}</p>
             <div className="flex gap-2">
               {(['Easy', 'Medium', 'Hard'] as const).map((l) => (
                 <button
@@ -173,12 +180,12 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
                   aria-pressed={level === l}
                   onClick={() => setLevel(l)}
                 >
-                  {l}
+                  {t('common.' + l)}
                 </button>
               ))}
             </div>
             <button className="primary" onClick={() => c.start('ai', level)}>
-              Start game
+              {t('common.start')}
             </button>
           </>
         )}
@@ -191,40 +198,43 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
               c.start('local', undefined, second.trim() || 'Player 2', name.trim() || 'Player 1')
             }}
           >
-            <p>Pass one device between players. Keep each secret and guess private.</p>
+            <p>{t('numbers.pass')}</p>
             <label>
-              Player 1
+              {t('common.p1')}
               <input
-                placeholder="Player 1"
+                placeholder={t('common.p1')}
                 value={name}
                 maxLength={18}
                 onChange={(e) => setName(e.target.value)}
               />
             </label>
             <label>
-              Player 2
+              {t('common.p2')}
               <input
-                placeholder="Player 2"
+                placeholder={t('common.p2')}
                 value={second}
                 maxLength={18}
                 onChange={(e) => setSecond(e.target.value)}
               />
             </label>
-            <button className="primary">Start game</button>
+            <button className="primary">{t('common.start')}</button>
           </form>
         )}
         {panel === 'stats' && (
           <>
             <div className="grid grid-cols-2 gap-2">
               {[
-                ['Matches', total],
-                ['Win rate', Math.round((100 * wins) / (total || 1)) + '%'],
-                ['Wins', wins],
-                ['Losses', losses],
-                ['Draws', draws],
-                ['Win streak', streak],
-                ['Avg. rounds to win', wins ? (winningRounds / wins).toFixed(1) : '—'],
-                ['Best win', best ? best + ' round' + (best === 1 ? '' : 's') : '—'],
+                [t('statistics.games'), total],
+                [
+                  t('statistics.rate'),
+                  t('common.percent', { value: Math.round((100 * wins) / (total || 1)) }),
+                ],
+                [t('statistics.wins'), wins],
+                [t('statistics.losses'), losses],
+                [t('statistics.draws'), draws],
+                [t('statistics.streak'), streak],
+                [t('statistics.average'), wins ? (winningRounds / wins).toFixed(1) : t('common.empty')],
+                [t('statistics.best'), best ? t('results.rounds', { count: best }) : t('common.empty')],
               ].map(([key, value]) => (
                 <div className="stat inset" key={key}>
                   <small>{key}</small>
@@ -232,18 +242,22 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
                 </div>
               ))}
             </div>
-            <p className="text-sm">Completed games on this browser. Local matches count for Player 1.</p>
+            <p className="text-sm">{t('statistics.note')}</p>
           </>
         )}
         {panel === 'settings' && (
           <div className="stack">
+            <Language full />
             <button className="setting" onClick={() => c.open('profile')}>
               <Pencil />
-              Nickname<span className="truncate">{c.name}</span>
+              {t('common.name')}
+              <span className="truncate">{player(c.name)}</span>
               <ChevronRight />
             </button>
             <button className="setting" onClick={() => c.configure({ theme: dark ? 'light' : 'dark' })}>
-              {dark ? <Moon /> : <Sun />}Theme<span>{dark ? 'Dark' : 'Light'}</span>
+              {dark ? <Moon /> : <Sun />}
+              {t('settings.theme')}
+              <span>{dark ? t('settings.dark') : t('settings.light')}</span>
             </button>
             <button
               className="setting"
@@ -251,50 +265,51 @@ export function Panel({ c, panel }: { c: Controller; panel: NonNullable<PanelNam
               onClick={() => c.configure({ vibrate: !c.prefs.vibrate })}
             >
               <Smartphone />
-              Vibration<span>{c.prefs.vibrate ? 'On' : 'Off'}</span>
+              {t('settings.vibrate')}
+              <span>{c.prefs.vibrate ? t('common.on') : t('common.off')}</span>
             </button>
             <button className="setting" onClick={() => c.open('stats')}>
               <ChartNoAxesColumn />
-              Personal stats
+              {t('statistics.title')}
               <span />
               <ChevronRight />
             </button>
             <button className="setting" onClick={() => c.open('install')}>
               <Download />
-              Install game
+              {t('settings.install')}
               <span />
               <ChevronRight />
             </button>
-            <p className="text-sm">Vibration works on supported devices.</p>
+            <p className="text-sm">{t('settings.vibrationNote')}</p>
           </div>
         )}
         {panel === 'install' && (
           <>
-            <p>Open the game online once to save the offline modes.</p>
+            <p>{t('settings.cache')}</p>
             <p>
-              <strong>iPhone or iPad</strong>
+              <strong>{t('settings.apple')}</strong>
               <br />
-              In Safari, tap Share, then Add to Home Screen.
+              {t('settings.safari')}
             </p>
             <p>
-              <strong>Android</strong>
+              <strong>{t('settings.android')}</strong>
               <br />
-              In Chrome, open the menu and select Install app or Add to Home screen.
+              {t('settings.chrome')}
             </p>
             <button className="primary" onClick={close}>
-              Got it
+              {t('common.ack')}
             </button>
           </>
         )}
         {panel === 'leave' && (
           <>
-            <p>This ends the current game. Your unfinished match won’t count in your statistics.</p>
+            <p>{t('results.exitNote')}</p>
             <button className="primary" onClick={close}>
               <Check size={18} />
-              Keep playing
+              {t('results.keep')}
             </button>
             <button className="quiet" onClick={c.home}>
-              Leave game
+              {t('results.leave')}
             </button>
           </>
         )}

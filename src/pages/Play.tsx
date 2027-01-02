@@ -1,3 +1,5 @@
+import { HigherHistory, Range } from '../components/Higher'
+import { t, Language, player } from '../i18n'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -18,16 +20,18 @@ import { Keypad } from '../components/Keypad'
 import { Pixel } from '../assets/Pixel'
 import { Lobby } from './Lobby'
 
+const rival = (g: Game) =>
+  g.mode === 'ai' ? t('common.computer', { level: t('common.' + g.difficulty) }) : player(g.rival)
 function Secret({ value }: { value: string }) {
   const [show, toggle] = useState(false)
   return (
     <button
       className="secret"
-      aria-label={show ? 'Hide my secret' : 'Show my secret'}
+      aria-label={show ? t('numbers.hide') : t('numbers.show')}
       onClick={() => toggle(!show)}
     >
-      <span>My secret</span>
-      <b>{show ? value : '••••'}</b>
+      <span>{t('numbers.mine')}</span>
+      <b dir="ltr">{show ? value : '•'.repeat(value.length)}</b>
       {show ? <EyeOff size={16} /> : <Eye size={16} />}
     </button>
   )
@@ -41,16 +45,17 @@ function Results({ g, c }: { g: Game; c: Controller }) {
     network = g.mode === 'online',
     solo = g.mode === 'solo'
   const title = invalid
-    ? 'Invalid match'
+    ? t('results.invalid')
     : draw
-      ? 'It’s a draw!'
+      ? t('results.draw')
       : local
-        ? (win ? g.name : g.rival) + ' wins!'
+        ? t('results.winner', { name: player(win ? g.name : g.rival) })
         : win
           ? solo
-            ? 'Code cracked!'
-            : 'You win!'
-          : 'You lost'
+            ? t(g.higher ? 'higherOrLower.solved' : 'results.solved')
+            : t('results.win')
+          : t('results.loss')
+  const elapsed = Math.max(0, Math.floor(((g.ended ?? 0) - (g.started ?? 0)) / 1000))
   const Icon = invalid ? ShieldAlert : draw ? Handshake : win || local ? Trophy : HeartCrack
   return (
     <div className="stack text-center results" aria-live="polite">
@@ -63,43 +68,70 @@ function Results({ g, c }: { g: Game; c: Controller }) {
       </div>
       <h2>{title}</h2>
       {invalid ? (
-        <p>A move, secret or previous clue failed verification. This match won’t count.</p>
+        <p>{t('results.failed')}</p>
       ) : (
         <>
           <p>
-            {g.rounds.length} round{g.rounds.length === 1 ? '' : 's'}
+            {t('results.rounds', { count: g.rounds.length })}
             {network && (
               <span className="verified">
                 <ShieldCheck size={16} />
-                Secrets and clues verified
+                {t('results.verified')}
               </span>
             )}
           </p>
+          {g.higher && (
+            <>
+              {!draw && !solo && !local && (
+                <h3>{t('results.winner', { name: win ? player(g.name) : rival(g) })}</h3>
+              )}
+              <p>
+                {t('statistics.duration')}{' '}
+                <b dir="ltr">
+                  {t('common.time', {
+                    minutes: Math.floor(elapsed / 60),
+                    seconds: String(elapsed % 60).padStart(2, '0'),
+                  })}
+                </b>
+              </p>
+              <p>
+                {t('higherOrLower.personal', {
+                  wins: c.stats.wins,
+                  losses: c.stats.losses,
+                  draws: c.stats.draws,
+                })}
+              </p>
+            </>
+          )}
           <div className="flex gap-3">
             {!solo && (
               <div className="inset flex-1 min-w-0">
-                <div className="truncate">{local ? g.name : 'Your secret'}</div>
-                <b>{g.secret}</b>
+                <div className="truncate">{local ? player(g.name) : t('numbers.yours')}</div>
+                <b dir="ltr">{g.secret}</b>
               </div>
             )}
             <div className="inset flex-1 min-w-0">
-              <div className="truncate">{solo ? 'Secret' : g.rival}</div>
-              <b>{g.otherSecret}</b>
+              <div className="truncate">{solo ? t('numbers.secret') : rival(g)}</div>
+              <b dir="ltr">{g.otherSecret}</b>
             </div>
           </div>
         </>
       )}
-      {g.rounds.length > 0 && <History rounds={g.rounds} seat={0} solo={solo} rival={g.rival} />}
+      {g.higher ? (
+        <HigherHistory g={g} />
+      ) : (
+        g.rounds.length > 0 && <History rounds={g.rounds} seat={0} solo={solo} rival={rival(g)} />
+      )}
       {network && c.status.link !== 'connected' ? (
         <>
-          <p>{c.status.link === 'left' ? 'Your opponent left.' : 'Room disconnected.'}</p>
+          <p>{c.status.link === 'left' ? t('connection.leave') : t('connection.lost')}</p>
           {c.status.link !== 'left' && (
             <button className="choice" onClick={c.retry}>
-              Reconnect
+              {t('connection.retry')}
             </button>
           )}
           <button className="primary" onClick={() => c.startRoom()}>
-            Create new room
+            {t('lobby.another')}
           </button>
         </>
       ) : (
@@ -107,19 +139,24 @@ function Results({ g, c }: { g: Game; c: Controller }) {
           <button className="primary" disabled={network && g.again} onClick={c.again}>
             {network
               ? g.again
-                ? 'Waiting for opponent…'
+                ? t('results.await')
                 : g.requested
-                  ? 'Accept rematch'
-                  : 'Request rematch'
+                  ? t('results.accept')
+                  : t('results.request')
               : solo
-                ? 'Play again'
-                : 'Rematch'}
+                ? t('results.again')
+                : t('results.rematch')}
           </button>
         )
       )}
       <button className="quiet" onClick={c.home}>
-        Back home
+        {t(g.higher ? 'common.lobby' : 'common.back')}
       </button>
+      {g.higher && (
+        <a className="quiet" href={import.meta.env.BASE_URL} onClick={c.home}>
+          {t('higherOrLower.chooseGame')}
+        </a>
+      )}
     </div>
   )
 }
@@ -128,8 +165,8 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
   const network = g.mode === 'online',
     solo = g.mode === 'solo',
     local = g.mode === 'local'
-  const me = g.seat ? g.rival : g.name,
-    them = g.seat ? g.name : g.rival
+  const me = player(g.seat ? g.rival : g.name),
+    them = g.seat ? player(g.name) : rival(g)
   const mine = g.seat ? g.otherSecret : g.secret
   const secret = !solo && !mine
   const waiting = network && (g.verifying || (g.hash && !g.otherHash) || !!g.pending)
@@ -140,7 +177,7 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
     <main className="play-wrap">
       <div className="card play">
         <div className="game-bar flex justify-between items-center">
-          <button className="close" aria-label="Leave" onClick={exit}>
+          <button className="close" aria-label={t('common.leave')} onClick={exit}>
             <ArrowLeft />
           </button>
           <div className="flex items-center gap-2">
@@ -148,20 +185,21 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
               <>
                 <span className={'pulse ' + (lobby ? 'paused' : '')} />
                 {c.status.link === 'connected'
-                  ? 'Connected'
+                  ? t('connection.connected')
                   : c.status.link === 'waiting'
-                    ? 'Room open'
-                    : 'Online room'}
+                    ? t('lobby.open')
+                    : t('lobby.online')}
               </>
             ) : solo ? (
-              'Solo practice'
+              t('numbers.practice')
             ) : local ? (
-              'Local 2P'
+              t('common.local')
             ) : (
-              'Play vs AI'
+              t('common.ai')
             )}
           </div>
-          <button className="close" aria-label="How to Play" onClick={() => c.open('help')}>
+          <Language />
+          <button className="close" aria-label={t('common.help')} onClick={() => c.open('help')}>
             <CircleHelp />
           </button>
         </div>
@@ -169,13 +207,15 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
           <Lobby game={g} c={c} />
         ) : g.result ? (
           <Results g={g} c={c} />
+        ) : network && g.higher && !g.configured ? (
+          <p role="status">{t('higherOrLower.waiting')}</p>
         ) : g.pass ? (
           <div className="stack text-center items-center">
             <Pixel name="pair" size={72} />
-            <h2>Pass to {me}</h2>
-            <p>Keep the screen private. {secret ? 'Choose your secret next.' : 'Your guess is next.'}</p>
+            <h2>{t('common.pass', { name: me })}</h2>
+            <p>{t(secret ? 'numbers.secretNext' : 'numbers.guessNext')}</p>
             <button className="primary w-full" onClick={c.ready}>
-              I’m ready
+              {t('common.ready')}
             </button>
           </div>
         ) : (
@@ -190,13 +230,27 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
             <div className={'round-title ' + (secret || solo ? 'justify-center' : 'justify-between')}>
               <h2>
                 {secret
-                  ? 'Choose your secret'
-                  : 'Round ' + (g.rounds.length + (network && g.verifying ? 0 : 1))}
+                  ? t('numbers.choose')
+                  : t('numbers.round', { round: g.rounds.length + (network && g.verifying ? 0 : 1) })}
               </h2>
               {!secret && !solo && <Secret key={key} value={mine} />}
             </div>
             {secret ? (
-              <p className="text-center text-sm mb-3">Only you can see it. Lock it in to start.</p>
+              <>
+                <p className="text-center text-sm mb-3">{t('numbers.private')}</p>
+                {g.higher && (
+                  <>
+                    <Range rules={g.higher} />
+                    {network && (
+                      <p className="text-center text-xs mb-2">
+                        {t(g.higher.assist ? 'higherOrLower.assistOn' : 'higherOrLower.assistOff')}
+                      </p>
+                    )}
+                  </>
+                )}
+              </>
+            ) : g.higher ? (
+              <HigherHistory g={g} />
             ) : (
               <History rounds={g.rounds} seat={g.seat} solo={solo} rival={them} />
             )}
@@ -204,16 +258,28 @@ export function Play({ g, c }: { g: Game; c: Controller }) {
               <div className="stack items-center text-center wait-box" role="status">
                 <div className="spinner" />
                 <h3>
-                  {g.verifying ? 'Verifying match…' : g.pending ? 'Guess locked' : 'Secret locked'}
+                  {g.verifying
+                    ? t('numbers.verify')
+                    : g.pending
+                      ? t('numbers.locked')
+                      : t('numbers.ready')}
                 </h3>
-                {!g.verifying && <p>Waiting for {them}…</p>}
+                {!g.verifying && <p>{t('common.waiting', { name: them })}</p>}
               </div>
             ) : (
               <>
                 {network && (secret ? g.otherHash : g.otherLocked) && (
-                  <p className="text-center text-sm verified">{them} locked in</p>
+                  <p className="text-center text-sm verified">
+                    {t('numbers.rivalReady', { name: them })}
+                  </p>
                 )}
-                <Keypad key={key} secret={secret} submit={c.submit} paused={!!c.panel} />
+                <Keypad
+                  rules={g.higher}
+                  key={key}
+                  secret={secret}
+                  submit={c.submit}
+                  paused={!!c.panel}
+                />
               </>
             )}
           </>

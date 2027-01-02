@@ -1,3 +1,5 @@
+import { accuracy, duration, f, shipName, title, help } from './text'
+import { t, Language } from '../i18n'
 import { useRef, useEffect, useState, type ReactNode } from 'react'
 import { X, ChevronDown, Check, Lock } from 'lucide-react'
 import { type Controls, type Pane } from './useFleet'
@@ -5,28 +7,18 @@ import {
   defaults,
   ships,
   powers,
-  labels,
-  help,
   validRules,
   type Rules,
   type Difficulty,
   type Ability,
   type Power,
 } from './rules'
-import { accuracy, duration, favorite } from './stats'
+import { favorite } from './stats'
 import { pastedCode } from '../utils/invitation'
 import { validCode } from '../multiplayer/protocol'
 
-const headings = {
-  ai: 'Play against AI',
-  host: 'Create room',
-  local: 'Local multiplayer',
-  stats: 'Service record',
-  settings: 'Settings',
-  help: 'How to play',
-  join: 'Join room',
-  exit: 'Leave battle?',
-}
+const heading = (pane: NonNullable<Pane>) =>
+  pane === 'settings' || pane === 'help' ? t('common.' + pane) : f(pane)
 function Select({
   label,
   value,
@@ -40,16 +32,16 @@ function Select({
 }) {
   return (
     <label>
-      {label}
+      {f(label)}
       <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {options.map((n) => (
           <option key={n} value={n}>
-            {n === 0 && label === 'Turn timer'
-              ? 'Off'
-              : n === 0 && label === 'Uses'
-                ? 'Unlimited'
-                : label === 'Turn timer'
-                  ? n + ' sec'
+            {n === 0 && label === 'timer'
+              ? t('common.off')
+              : n === 0 && label === 'limit'
+                ? t('fleetClash.unlimited')
+                : label === 'timer'
+                  ? f('seconds', { count: n })
                   : n}
           </option>
         ))}
@@ -79,9 +71,9 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
     >
       <div className="fc-fields">
         <label>
-          {mode === 'local' ? 'Player 1' : 'Nickname (optional)'}
+          {mode === 'local' ? t('common.p1') : t('common.optional')}
           <input
-            placeholder="Player 1"
+            placeholder={t('common.p1')}
             value={name}
             maxLength={18}
             onChange={(e) => first(e.target.value)}
@@ -89,9 +81,9 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
         </label>
         {mode === 'local' && (
           <label>
-            Player 2
+            {t('common.p2')}
             <input
-              placeholder="Player 2"
+              placeholder={t('common.p2')}
               value={rival}
               maxLength={18}
               onChange={(e) => second(e.target.value)}
@@ -100,34 +92,30 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
         )}
       </div>
       <div className="fc-switch">
-        {[true, false].map((t) => (
+        {[true, false].map((enabled) => (
           <button
             type="button"
-            key={String(t)}
-            aria-pressed={r.tactical === t}
-            onClick={() => patch({ tactical: t })}
+            key={String(enabled)}
+            aria-pressed={r.tactical === enabled}
+            onClick={() => patch({ tactical: enabled })}
           >
-            {t ? 'Tactical' : 'Standard'}
+            {enabled ? t('fleetClash.tactical') : t('fleetClash.standard')}
           </button>
         ))}
       </div>
-      <p className="fc-note">
-        {r.tactical
-          ? 'Use energy to scan, strike, shield and repair.'
-          : 'One shot per turn. No energy or abilities.'}
-      </p>
+      <p className="fc-note">{r.tactical ? f('tacticalHint') : t('fleetClash.standardHint')}</p>
       <div>
-        <h4>Grid size</h4>
+        <h4>{t('fleetClash.size')}</h4>
         <div className="fc-switch">
           {([7, 9, 12] as const).map((n) => (
             <button type="button" key={n} onClick={() => patch({ size: n })} aria-pressed={r.size === n}>
-              {n} × {n}
+              <bdi dir="ltr">{f('grid', { n })}</bdi>
             </button>
           ))}
         </div>
       </div>
       <div>
-        <h4>{mode === 'ai' ? 'AI difficulty' : 'Difficulty'}</h4>
+        <h4>{mode === 'ai' ? t('fleetClash.aiLevel') : t('fleetClash.level')}</h4>
         <div className="fc-switch">
           {(['Easy', 'Medium', 'Hard'] as Difficulty[]).map((d) => (
             <button
@@ -136,36 +124,32 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
               onClick={() => patch({ difficulty: d })}
               aria-pressed={r.difficulty === d}
             >
-              {d}
+              {t('common.' + d)}
             </button>
           ))}
         </div>
-        {mode !== 'ai' && (
-          <p className="fc-note">
-            Easy highlights nearby targets. Hard removes targeting hints and orientation guides.
-          </p>
-        )}
+        {mode !== 'ai' && <p className="fc-note">{f('levelHint')}</p>}
       </div>
       <details>
         <summary>
-          Custom battle <ChevronDown />
+          {f('custom')} <ChevronDown />
         </summary>
         <div className="fc-form">
           <div className="fc-fields">
             <Select
-              label="Turn timer"
+              label="timer"
               options={[0, 15, 30, 60, 90]}
               value={r.timer}
               onChange={(timer) => patch({ timer })}
             />
             <Select
-              label="Best of"
+              label="best"
               options={[1, 3, 5]}
               value={r.bestOf}
               onChange={(n) => patch({ bestOf: n as Rules['bestOf'] })}
             />
           </div>
-          <h4>Ship classes · {r.types.length} selected</h4>
+          <h4>{f('classes', { count: r.types.length })}</h4>
           <div className="fc-checks">
             {ships.map((ship, i) => (
               <label key={i}>
@@ -179,7 +163,7 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
                     })
                   }
                 />
-                {ship.name} ({ship.length})
+                {f('classSize', { ship: shipName(i), length: ship.length })}
               </label>
             ))}
           </div>
@@ -187,19 +171,19 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
             <>
               <div className="fc-fields">
                 <Select
-                  label="Start energy"
+                  label="initial"
                   options={range(r.capacity)}
                   value={r.initial}
                   onChange={(initial) => patch({ initial })}
                 />
                 <Select
-                  label="Per turn"
+                  label="income"
                   options={range(10)}
                   value={r.income}
                   onChange={(income) => patch({ income })}
                 />
                 <Select
-                  label="Capacity"
+                  label="capacity"
                   options={range(20).slice(1)}
                   value={r.capacity}
                   onChange={(capacity) => patch({ capacity, initial: Math.min(r.initial, capacity) })}
@@ -215,24 +199,24 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
                         checked={spec.enabled}
                         onChange={(e) => ability(k, { enabled: e.target.checked })}
                       />
-                      {labels[k]}
+                      {title(k)}
                     </label>
                     {spec.enabled && (
                       <div className="fc-fields">
                         <Select
-                          label="Cost"
+                          label="cost"
                           value={spec.cost}
                           options={range(20)}
                           onChange={(cost) => ability(k, { cost })}
                         />
                         <Select
-                          label="Cooldown"
+                          label="cooldown"
                           value={spec.cooldown}
                           options={range(10)}
                           onChange={(cooldown) => ability(k, { cooldown })}
                         />
                         <Select
-                          label="Uses"
+                          label="limit"
                           value={spec.limit}
                           options={range(10)}
                           onChange={(limit) => ability(k, { limit })}
@@ -240,7 +224,7 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
                       </div>
                     )}
                     {spec.enabled && spec.cost > r.capacity && (
-                      <p className="fc-note fc-warn">Cost exceeds energy capacity.</p>
+                      <p className="fc-note fc-warn">{t('fleetClash.capacityHint')}</p>
                     )}
                   </div>
                 )
@@ -250,7 +234,7 @@ function Configure({ c, mode }: { c: Controls; mode: 'host' | 'ai' | 'local' }) 
         </div>
       </details>
       <button className="fc-main" disabled={mode === 'host' && !c.online}>
-        {mode === 'host' ? 'Create room' : 'Start battle'}
+        {mode === 'host' ? t('fleetClash.host') : t('fleetClash.start')}
       </button>
     </form>
   )
@@ -269,12 +253,13 @@ function Join({ c }: { c: Controls }) {
       }}
     >
       <label>
-        Room code
+        {t('lobby.code')}
         <input
           value={code}
           maxLength={6}
+          dir="ltr"
           autoCapitalize="characters"
-          placeholder="K7M4P2"
+          placeholder={t('lobby.example')}
           onChange={(e) => set(e.target.value.toUpperCase().trim())}
           onPaste={(e) => {
             const k = pastedCode(e.clipboardData.getData('text'))
@@ -285,20 +270,18 @@ function Join({ c }: { c: Controls }) {
           }}
         />
       </label>
-      {code && !validCode(code) && (
-        <p className="fc-note">Enter a six-character code without I, O, 0 or 1.</p>
-      )}
+      {code && !validCode(code) && <p className="fc-note">{t('lobby.invalid')}</p>}
       <label>
-        Nickname (optional)
+        {t('common.optional')}
         <input
-          placeholder="Player 2"
+          placeholder={t('common.p2')}
           maxLength={18}
           value={name}
           onChange={(e) => rename(e.target.value)}
         />
       </label>
       <button className="fc-main" disabled={!c.online || !validCode(code)}>
-        Join room
+        {t('fleetClash.join')}
       </button>
     </form>
   )
@@ -317,25 +300,26 @@ function Switch({
   return (
     <button className="fc-line fc-setting" aria-pressed={checked} onClick={toggle} disabled={lock}>
       {children}
-      {lock ? <Lock /> : checked ? <Check /> : <span>Off</span>}
+      {lock ? <Lock /> : checked ? <Check /> : <span>{t('common.off')}</span>}
     </button>
   )
 }
 function Settings({ c }: { c: Controls }) {
   const { opts, prefs, stats } = c
   const unlocks = [
-    ['color', 'Amber ship paint', 1],
-    ['sea', 'Arctic ocean', 2],
-    ['title', 'Admiral title', 3],
-    ['icon', 'Anchor emblem', 4],
-    ['reticle', 'Gold targeting', 5],
+    ['color', t('fleetClash.paint'), 1],
+    ['sea', t('fleetClash.arctic'), 2],
+    ['title', t('fleetClash.title'), 3],
+    ['icon', t('fleetClash.icon'), 4],
+    ['reticle', t('fleetClash.gold'), 5],
   ] as const
   return (
     <div className="fc-form">
+      <Language full />
       <label>
-        Nickname
+        {t('common.name')}
         <input
-          placeholder="Player 1"
+          placeholder={t('common.p1')}
           maxLength={18}
           defaultValue={prefs.name}
           onChange={(e) => c.configure({ name: e.target.value.trim() })}
@@ -345,20 +329,20 @@ function Settings({ c }: { c: Controls }) {
         checked={prefs.theme === 'light'}
         toggle={() => c.configure({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
       >
-        Light theme
+        {t('settings.lightTheme')}
       </Switch>
       <Switch checked={opts.sound} toggle={() => c.settingsChange({ sound: !opts.sound })}>
-        Sound effects
+        {t('settings.sound')}
       </Switch>
       <Switch checked={prefs.vibrate} toggle={() => c.configure({ vibrate: !prefs.vibrate })}>
-        Vibration
+        {t('settings.vibrate')}
       </Switch>
       <Switch checked={opts.reduce} toggle={() => c.settingsChange({ reduce: !opts.reduce })}>
-        Reduce motion
+        {t('settings.reduce')}
       </Switch>
-      <h4>Animation intensity</h4>
+      <h4>{t('settings.motion')}</h4>
       <div className="fc-switch">
-        {['Off', 'Low', 'Full'].map((t, i) => (
+        {[t('common.off'), t('settings.low'), t('settings.full')].map((t, i) => (
           <button
             key={i}
             aria-pressed={opts.motion === i}
@@ -368,7 +352,7 @@ function Settings({ c }: { c: Controls }) {
           </button>
         ))}
       </div>
-      <h4>Cosmetics · {stats.games} battles completed</h4>
+      <h4>{f('cosmetics', { count: stats.games })}</h4>
       {unlocks.map(([key, label, n]) => (
         <Switch
           key={key}
@@ -376,13 +360,10 @@ function Settings({ c }: { c: Controls }) {
           lock={stats.games < n}
           toggle={() => c.settingsChange({ [key]: !opts[key] })}
         >
-          {label}
-          {stats.games < n ? ' · ' + n + ' played' : ''}
+          {stats.games < n ? f('unlock', { name: label, count: n }) : label}
         </Switch>
       ))}
-      <p className="fc-note">
-        To install Game Room, use Add to Home Screen in Safari’s Share menu or Install app in Chrome.
-      </p>
+      <p className="fc-note">{t('settings.installNote')}</p>
     </div>
   )
 }
@@ -390,15 +371,15 @@ function Stats({ c }: { c: Controls }) {
   const s = c.stats,
     p = favorite(s)
   const values = [
-    ['Battles', s.games],
-    ['Wins', s.wins],
-    ['Losses', s.games - s.wins],
-    ['Win rate', accuracy(s.games, s.wins)],
-    ['Accuracy', accuracy(s.shots, s.hits)],
-    ['Ships sunk', s.ships],
-    ['Favorite ability', p ? labels[p] : '—'],
-    ['Best streak', s.longest],
-    ['Avg. time', s.games ? duration(s.duration / s.games) : '—'],
+    [t('fleetClash.battles'), s.games],
+    [t('statistics.wins'), s.wins],
+    [t('statistics.losses'), s.games - s.wins],
+    [t('statistics.rate'), accuracy(s.games, s.wins)],
+    [t('fleetClash.accuracy'), accuracy(s.shots, s.hits)],
+    [t('fleetClash.sunk'), s.ships],
+    [t('fleetClash.favorite'), p ? title(p) : t('common.empty')],
+    [t('fleetClash.streak'), s.longest],
+    [t('fleetClash.average'), s.games ? duration(s.duration / s.games) : t('common.empty')],
   ]
   return (
     <>
@@ -410,10 +391,7 @@ function Stats({ c }: { c: Controls }) {
           </div>
         ))}
       </div>
-      <p className="fc-note">
-        Completed battles on this device. Local play counts for Player 1. Unlock free cosmetics in
-        Settings.
-      </p>
+      <p className="fc-note">{f('note')}</p>
     </>
   )
 }
@@ -428,7 +406,7 @@ export function Panel({ c, pane }: { c: Controls; pane: NonNullable<Pane> }) {
   return (
     <dialog
       ref={ref}
-      aria-label={headings[pane]}
+      aria-label={heading(pane)}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close()
@@ -436,8 +414,8 @@ export function Panel({ c, pane }: { c: Controls; pane: NonNullable<Pane> }) {
     >
       <div className="fc-panel">
         <div className="fc-line">
-          <h2>{headings[pane]}</h2>
-          <button className="fc-square" aria-label="Close" onClick={close}>
+          <h2>{heading(pane)}</h2>
+          <button className="fc-square" aria-label={t('common.close')} onClick={close}>
             <X />
           </button>
         </div>
@@ -449,52 +427,34 @@ export function Panel({ c, pane }: { c: Controls; pane: NonNullable<Pane> }) {
           <Settings c={c} />
         ) : pane === 'exit' ? (
           <>
-            <p>Leaving ends this battle. Unfinished games don’t count toward your record.</p>
+            <p>{t('fleetClash.exitNote')}</p>
             <button className="fc-main" onClick={close}>
-              Keep playing
+              {t('results.keep')}
             </button>
             <button className="fc-wide" onClick={c.home}>
-              Leave battle
+              {t('fleetClash.leave')}
             </button>
           </>
         ) : pane === 'help' ? (
           <div className="fc-form">
-            <p>
-              Place every ship by tapping or dragging. Rotate before you place it, or select a placed
-              ship to move it. Ready locks your fleet.
-            </p>
-            <p>
-              First turn is random. Use one action per turn, even after a hit. Destroy every section of
-              every enemy ship to win.
-            </p>
-            <p>
-              Choose a target, review the cyan preview, then confirm. Red crosses are hits and dots are
-              misses. You may target repaired or shield-blocked cells again. Area strikes skip resolved
-              cells.
-            </p>
-            <p>
-              Standard battles use one free attack. Tactical battles add energy at the start of each
-              turn. Cooldowns count your own turns. When a timer expires, a random shot fires.
-            </p>
-            <p>
-              Dotted rings suggest nearby targets on Easy and possible continuations of a line of hits on
-              Medium. Hard hides these hints. They use only previous hits.
-            </p>
+            {['place', 'win', 'aim', 'energy', 'hints'].map((k) => (
+              <p key={k}>{f('guide.' + k)}</p>
+            ))}
             {powers.map((k) => (
               <p key={k}>
                 <b>
-                  {labels[k]} · {defaults().abilities[k].cost} energy
+                  {f('abilityCost', {
+                    name: title(k),
+                    cost: (c.m?.rules || defaults()).abilities[k].cost,
+                  })}
                 </b>
                 <br />
-                {help[k]}
+                {help(k)}
               </p>
             ))}
-            <p>
-              Custom battles can change the costs, cooldowns and usage limits. Local play uses private
-              handovers. For online play, share your code or link with a trusted friend.
-            </p>
+            <p>{f('guide.custom')}</p>
             <button className="fc-main" onClick={close}>
-              Got it
+              {t('common.ack')}
             </button>
           </div>
         ) : (

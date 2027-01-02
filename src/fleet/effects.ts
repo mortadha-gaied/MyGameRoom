@@ -1,5 +1,4 @@
 import type { Event } from './engine'
-import { recon } from './rules'
 
 let context: AudioContext | undefined
 export function unlock() {
@@ -42,22 +41,21 @@ function sound(f: number, end: number, seconds: number, delay: number, noise = f
 }
 export function cue(event: Event) {
   const { action, report } = event
-  if (recon(action.kind)) {
+  if (action.kind === 'radar') {
     sound(1000, 820, 0.6, 0)
     sound(850, 750, 0.5, 0.26, false, 0.035)
     return
   }
-  if (action.kind === 'shield' || report.shots.some((s) => s.mark === 'blocked')) {
+  if (action.kind === 'mine') {
     sound(140, 650, 0.4, 0)
     sound(520, 740, 0.24, 0.08)
     return
   }
-  if (action.kind === 'repair') {
-    sound(400, 1450, 0.3, 0)
-    sound(2400, 900, 0.3, 0.04, true)
-    return
+  if (report.shots.some((s) => s.mark === 'mine')) {
+    sound(450, 26, 0.78, 0.12, true, 0.37)
+    sound(160, 31, 0.6, 0.16, false, 0.19)
   }
-  sound(200, action.kind === 'torpedo' ? 850 : 3000, 0.32, 0, true, 0.17)
+  sound(200, action.kind === 'line' ? 850 : 3000, 0.32, 0, true, 0.17)
   if (report.shots.some((s) => s.mark === 'hit')) {
     sound(190, 36, 0.54, 0.14, false, 0.17)
     sound(1600, 110, report.losses.length ? 1 : 0.48, 0.15, true, 0.38)

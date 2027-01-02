@@ -4,35 +4,19 @@ export type Seat = 0 | 1
 export type Pair<T> = [T, T]
 export const other = (s: Seat): Seat => (s === 0 ? 1 : 0)
 export const ships = [
-  { name: 'Dreadnought', length: 5 },
-  { name: 'Assault Cruiser', length: 4 },
-  { name: 'Shadow Submarine', length: 3 },
-  { name: 'Escort Frigate', length: 3 },
-  { name: 'Patrol Vessel', length: 2 },
-  { name: 'Interceptor', length: 2 },
+  { length: 5 },
+  { length: 4 },
+  { length: 3 },
+  { length: 3 },
+  { length: 2 },
+  { length: 2 },
 ] as const
 export type Ship = { type: number; start: number; vertical: boolean }
-export const powers = ['sonar', 'torpedo', 'cluster', 'shield', 'drone', 'repair'] as const
+export const bombSize = 5
+export const mineLimit = 2
+export const powers = ['radar', 'line', 'bomb', 'mine'] as const
 export type Power = (typeof powers)[number]
 export type Kind = 'fire' | Power
-export const labels: Record<Kind, string> = {
-  fire: 'Attack',
-  sonar: 'Sonar Scan',
-  torpedo: 'Torpedo',
-  cluster: 'Cluster Strike',
-  shield: 'Energy Shield',
-  drone: 'Recon Drone',
-  repair: 'Emergency Repair',
-}
-export const help: Record<Kind, string> = {
-  fire: 'Fire at one unresolved enemy cell.',
-  sonar: 'Count undamaged sections in a 3 × 3 area. Choose its center.',
-  torpedo: 'Fire at three cells in a line. Select the first cell and rotate to aim.',
-  cluster: 'Strike the center and four adjacent cells. Choose an interior cell.',
-  shield: 'Pick a surviving ship. Block one hit over the next two enemy turns.',
-  drone: 'Check a whole row or column for intact sections. Rotate to switch.',
-  repair: 'Restore one hit on a surviving ship. Your rival sees the repaired cell.',
-}
 export type Ability = { enabled: boolean; cost: number; cooldown: number; limit: number }
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 export interface Rules {
@@ -60,12 +44,10 @@ export function defaults(): Rules {
     difficulty: 'Medium',
     bestOf: 1,
     abilities: {
-      sonar: ability(2, 1),
-      torpedo: ability(3, 1),
-      cluster: ability(5, 2, 2),
-      shield: ability(3, 2),
-      drone: ability(2),
-      repair: ability(4, 1, 2),
+      radar: ability(2),
+      line: ability(5),
+      bomb: ability(4),
+      mine: ability(3),
     },
   }
 }
@@ -146,19 +128,28 @@ export function randomFleet(r: Rules) {
 export interface Action {
   kind: Kind
   cell: number
-  vertical: boolean
+  cells?: number[]
+  commit?: string
 }
-export const defense = (kind: Kind) => kind === 'repair' || kind === 'shield'
-export const recon = (kind: Kind) => kind === 'sonar' || kind === 'drone'
 export function area(a: Action, n: number) {
-  const { kind, cell: c, vertical: v } = a
+  const { kind, cell: c } = a
   if (!int(c, n * n - 1)) return []
-  if (kind === 'torpedo') return line(c, v, 3, n)
-  if (kind === 'drone') return line(v ? c % n : c - (c % n), v, n, n)
-  if (kind === 'sonar' || kind === 'cluster') {
-    if (c % n === 0 || c % n === n - 1 || c < n || c >= n * (n - 1)) return []
-    const cross = [c, c - 1, c + 1, c - n, c + n]
-    return kind === 'cluster' ? cross : [...cross, c - n - 1, c - n + 1, c + n - 1, c + n + 1]
+  if (kind === 'bomb') {
+    const targets = a.cells
+    return Array.isArray(targets) &&
+      targets[0] === c &&
+      targets.length <= bombSize &&
+      new Set(targets).size === targets.length &&
+      targets.every((x) => int(x, n * n - 1))
+      ? targets
+      : []
   }
-  return [c]
+  if (kind === 'line') return line(c - (c % n), false, n, n)
+  if (kind !== 'radar') return [c]
+  const row = Math.floor(c / n),
+    col = c % n,
+    zone: number[] = []
+  for (let y = Math.max(row - 1, 0); y <= Math.min(row + 1, n - 1); y++)
+    for (let x = Math.max(col - 1, 0); x <= Math.min(col + 1, n - 1); x++) zone.push(y * n + x)
+  return zone
 }

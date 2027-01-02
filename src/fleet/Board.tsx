@@ -1,5 +1,7 @@
+import { f, sailor, shipName } from './text'
+import { t } from '../i18n'
 import { useState, useRef, type PointerEvent as ReactPointerEvent } from 'react'
-import { RotateCw, Shuffle, Undo2, Check, Shield, Plus, X, Flame, LocateFixed } from 'lucide-react'
+import { RotateCw, Shuffle, Undo2, Check, Bomb, Cog, X, Flame, LocateFixed } from 'lucide-react'
 import { ships, sections, coord, fits, randomFleet, validFleet, type Ship } from './rules'
 import { type Board as Ocean, type Event } from './engine'
 import type { Match } from './protocol'
@@ -109,6 +111,7 @@ interface Props {
   event?: Event
   locked?: boolean
   turn?: number
+  scans?: ReturnType<typeof import('./engine').snapshots>
   hints?: number[]
 }
 export function Board({
@@ -126,12 +129,14 @@ export function Board({
   locked,
   turn,
   hints = [],
+  scans,
 }: Props) {
   const cells = options(n)
-  const ward = fleet.find((s) => s.type === board?.shield?.ship)
+  const zones = new Set(scans ? [...scans.values()].flatMap((s) => s.zone) : [])
   const effect = event?.action.kind
   return (
     <div
+      dir="ltr"
       className="fc-grid"
       aria-label={label}
       role="group"
@@ -151,27 +156,24 @@ export function Board({
       {cells.map((i) => {
         const mark = board?.marks[i],
           target = preview.includes(i)
-        const guarded = ward && sections(ward, n).includes(i)
+        const armed = board?.mines.includes(i)
         const shot = event?.report.shots.find((s) => s.cell === i)
-        const flash =
-          shot?.mark ||
-          (effect === 'repair' && event?.action.cell === i
-            ? 'restore'
-            : effect === 'shield' && guarded
-              ? 'guarded'
-              : '')
-        const status = guarded ? 'shielded' : mark || 'unknown'
+        const status = armed ? 'armed' : mark || 'unknown'
         const vessel = fleet.find((s) => sections(s, n).includes(i))
+        const scan = scans?.get(i)
         const description = vessel
-          ? ships[vessel.type].name + ' ' + (mark || guarded ? status : 'intact')
-          : status
+          ? f('vessel', { ship: shipName(vessel.type), status: f('cell.' + (mark || 'intact')) })
+          : f('cell.' + status)
+        const label = scan
+          ? f(scan.stale ? 'oldReading' : 'reading', { status: description, count: scan.count })
+          : description
         return (
           <button
             type="button"
             key={i}
             data-coordinate={i}
             disabled={!onPick || locked}
-            aria-label={coord(i, n) + ' ' + description}
+            aria-label={f('coordinate', { at: coord(i, n), status: label })}
             aria-pressed={target}
             style={{ gridColumn: (i % n) + 1, gridRow: Math.floor(i / n) + 1 }}
             className={
@@ -179,7 +181,10 @@ export function Board({
               status +
               (target ? (bad ? ' illegal' : ' aim') : '') +
               (selected === i ? ' center-aim' : '') +
-              (hints.includes(i) ? ' hint-cell' : '')
+              (hints.includes(i) ? ' hint-cell' : '') +
+              (zones.has(i) ? ' scanned' : '') +
+              (shot ? ' incoming-cell' : '') +
+              (event?.report.losses.some((l) => l.cells.includes(i)) ? ' sinking' : '')
             }
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') onHover?.(i)
@@ -187,23 +192,35 @@ export function Board({
             onPointerDown={(e) => onDown?.(e, i)}
             onClick={() => onPick?.(i)}
           >
-            {guarded && <Shield className="guard" />}
+            {armed && <Cog className="armed-mine" />}
             {mark === 'hit' ? (
               <X />
             ) : mark === 'sunk' ? (
               <Flame />
             ) : mark === 'miss' ? (
               <i />
-            ) : mark === 'repaired' ? (
-              <Plus />
-            ) : mark === 'blocked' ? (
-              <Shield />
+            ) : mark === 'mine' ? (
+              <Bomb />
             ) : selected === i ? (
               <LocateFixed />
             ) : null}
+            {scan && (
+              <span
+                className={'scan-count' + (mark ? ' corner' : '') + (scan.stale ? ' stale' : '')}
+                title={label}
+              >
+                {scan.count}
+              </span>
+            )}
+            {event?.action.kind === 'radar' && event.action.cell === i && (
+              <span className="radar-wave" key={turn} />
+            )}
             {shot && <span key={'shot' + turn} className={'projectile ' + effect} />}
-            {flash && (
-              <span key={turn} className={'impact ' + flash + (mark === 'sunk' ? ' destroyed' : '')} />
+            {shot && (
+              <span
+                key={turn}
+                className={'impact ' + shot.mark + (mark === 'sunk' ? ' destroyed' : '')}
+              />
             )}
           </button>
         )
@@ -227,7 +244,6 @@ export function Board({
           </div>
         )
       })}
-      {event?.report.scan !== undefined && <div className="sonar-wave" key={turn} />}
     </div>
   )
 }
@@ -263,7 +279,7 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
   function place(cell: number, t = type, v = vertical) {
     const ship = { type: t, vertical: v, start: cell }
     if (!fits(fleet, ship, n)) {
-      hint('Ship overlaps another vessel or the edge.')
+      hint('overlap')
       return
     }
     const next = [...fleet.filter((x) => x.type !== t), ship]
@@ -281,7 +297,7 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
         setFleet(fleet.map((s) => (s.type === type ? next : s)))
         hint('')
       } else {
-        hint('Choose a new position for this orientation.')
+        hint('orientation')
       }
     }
     orient(v)
@@ -335,17 +351,15 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
     >
       <section>
         <div className="fc-line">
-          <h2>Deploy your fleet</h2>
-          <b>
-            {fleet.length} / {types.length}
-          </b>
+          <h2>{t('fleetClash.deploy')}</h2>
+          <b dir="ltr">{f('fraction', { value: fleet.length, max: types.length })}</b>
         </div>
         <Board
           n={n}
           fleet={fleet}
           preview={preview}
           bad={hover >= 0 && !valid}
-          label="Placement grid"
+          label={t('fleetClash.placeGrid')}
           onHover={point}
           onDown={(e, i) => {
             const ship = shipAt(i)
@@ -359,15 +373,15 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
           }}
         />
         <p className={'fc-note ' + (notice ? 'fc-warn' : '')} aria-live="polite">
-          {notice || 'Tap or drag a ship onto the grid. Tap a placed ship to move it.'}
+          {f(notice || 'placeHint')}
         </p>
       </section>
       <section>
         <div className="fc-line fc-cmd">
-          <strong>{s.names[s.me]}</strong>
-          <button onClick={flip} aria-label="Rotate ship">
+          <strong>{sailor(s, s.me)}</strong>
+          <button onClick={flip} aria-label={t('fleetClash.rotate')}>
             <RotateCw />
-            {vertical ? 'Vertical' : 'Horizontal'}
+            {vertical ? t('fleetClash.vertical') : t('fleetClash.horizontal')}
           </button>
         </div>
         <div className="roster">
@@ -384,7 +398,7 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
               <div style={{ width: ships[t].length * 17 }}>
                 <Vessel type={t} />
               </div>
-              <span>{ships[t].name}</span>
+              <span>{shipName(t)}</span>
               <b>{fleet.some((s) => s.type === t) ? <Check /> : ships[t].length}</b>
             </button>
           ))}
@@ -401,7 +415,7 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
             }}
           >
             <Shuffle />
-            Random
+            {t('common.random')}
           </button>
           <button
             onClick={() => {
@@ -411,7 +425,7 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
             }}
           >
             <Undo2 />
-            Reset
+            {t('fleetClash.reset')}
           </button>
         </div>
         <button
@@ -420,9 +434,9 @@ export function Placement({ s, c }: { s: Match; c: Controls }) {
           onClick={() => c.ready(fleet)}
         >
           <Check />
-          Ready
+          {t('fleetClash.ready')}
         </button>
-        <p className="fc-note">Ready locks your fleet for this battle.</p>
+        <p className="fc-note">{t('fleetClash.readyHint')}</p>
       </section>
     </div>
   )

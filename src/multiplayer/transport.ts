@@ -6,15 +6,6 @@ export interface Status {
   link: Link
   reason: string
 }
-const errors = {
-  network: 'Could not reach your opponent. Check your internet connection or try another network.',
-  missing: 'Room unavailable. Check the code and make sure the host is still in the lobby.',
-  busy: 'This room code is already in use. Try again or create a new room.',
-  full: 'Room full. Two players are already connected.',
-  expired: 'This session has expired. Create a new room to continue.',
-  version: 'Different game versions. Both players should reload the game.',
-  leave: 'Your opponent has left the room.',
-}
 
 interface Envelope {
   type: 'move'
@@ -88,7 +79,7 @@ export class Transport<P extends Envelope, S extends Session<P>> {
         this.flush()
         this.publish()
       })
-      .catch(() => this.stopWith(errors.expired))
+      .catch(() => this.stopWith('expired'))
   }
   act(fn: (s: S) => Promise<unknown> | void) {
     if (this.channel?.open) this.enqueue(() => fn(this.game))
@@ -123,7 +114,7 @@ export class Transport<P extends Envelope, S extends Session<P>> {
           msg.v === VERSION
         ) {
           this.enqueue(() => this.adapter.invalid(this.game))
-        } else if (c === this.channel || !host) this.stopWith(errors.version)
+        } else if (c === this.channel || !host) this.stopWith('version')
         else this.reject(c, 'version')
         return
       }
@@ -132,7 +123,7 @@ export class Transport<P extends Envelope, S extends Session<P>> {
           const { remote, session, sent } = this.game
           if (remote && msg.player !== remote) {
             if (host) this.reject(c, 'full')
-            else this.stopWith(errors.expired)
+            else this.stopWith('expired')
             return
           }
           if (
@@ -142,7 +133,7 @@ export class Transport<P extends Envelope, S extends Session<P>> {
               !(host && !msg.session && msg.received === 0 && !sent.length))
           ) {
             if (host) this.reject(c, 'expired')
-            else this.stopWith(errors.expired)
+            else this.stopWith('expired')
             return
           }
           window.clearTimeout(timeout)
@@ -157,13 +148,13 @@ export class Transport<P extends Envelope, S extends Session<P>> {
           this.publish('connected', '')
           this.flush()
         } else if (!host && (msg.type === 'full' || msg.type === 'version' || msg.type === 'expired')) {
-          this.stopWith(errors[msg.type])
+          this.stopWith(msg.type)
         }
         return
       }
       this.lastSeen = Date.now()
       if (msg.type === 'move') this.enqueue(() => this.adapter.receive(this.game, msg))
-      if (msg.type === 'leave') this.stopWith(errors.leave, 'left')
+      if (msg.type === 'leave') this.stopWith('leave', 'left')
     })
     const dropped = () => {
       window.clearTimeout(timeout)
@@ -185,7 +176,7 @@ export class Transport<P extends Envelope, S extends Session<P>> {
     this.reset()
     if (this.running) this.publish(link, reason)
   }
-  private retry(reason = errors.network) {
+  private retry(reason = 'network') {
     if (!this.running) return
     if (this.attempts >= 4) return this.stopWith(reason)
     this.reset()
@@ -203,9 +194,8 @@ export class Transport<P extends Envelope, S extends Session<P>> {
     const active = () => this.running && this.epoch === generation
     const host = this.game.role === 'host'
     if (!this.attempts) this.publish('connecting', '')
-    if (!navigator.onLine) return this.retry('Online rooms need internet access.')
-    if (!crypto.subtle || !globalThis.RTCPeerConnection)
-      return this.stopWith('Open this game in a browser with HTTPS and WebRTC support.')
+    if (!navigator.onLine) return this.retry('required')
+    if (!crypto.subtle || !globalThis.RTCPeerConnection) return this.stopWith('support')
     this.timer = window.setTimeout(() => this.retry(), 18000)
     try {
       const { Peer } = await import('peerjs')
@@ -244,10 +234,10 @@ export class Transport<P extends Envelope, S extends Session<P>> {
       })
       peer.on('error', (e) => {
         if (!active() || this.channel?.open) return
-        if (e.type === 'peer-unavailable' && !this.game.remote) return this.stopWith(errors.missing)
+        if (e.type === 'peer-unavailable' && !this.game.remote) return this.stopWith('missing')
         if (e.type === 'unavailable-id' && !this.game.remote && !this.attempts)
-          return this.stopWith(errors.busy)
-        this.retry(e.type === 'peer-unavailable' ? errors.missing : errors.network)
+          return this.stopWith('busy')
+        this.retry(e.type === 'peer-unavailable' ? 'missing' : 'network')
       })
       peer.on('disconnected', () => {
         if (active() && !this.channel?.open) this.retry()
