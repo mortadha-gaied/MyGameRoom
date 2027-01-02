@@ -566,52 +566,64 @@ input[autocapitalize='characters'] {
 .lava-cover .cover-art img {
   object-position: 50% 34%;
 }
-@media (min-width: 681px) and (max-width: 1019px) {
-  .lava-cover {
-    grid-column: 1/-1;
-    width: calc(50% - 1vw);
-    justify-self: center;
-  }
+.penalty-cover {
+  --color: #87f68b;
+  --stroke: #21a368;
+  --btn: #05292c;
+  --fill: #112e38;
+  border-color: #317d74;
 }
-@media (min-width: 1020px) and (max-width: 1249px) {
+.penalty-cover .cover-art img {
+  object-position: 42% 50%;
+}
+@media (min-width: 1020px) {
+  .library {
+    width: min(1120px, 94%);
+    padding-block: 18px;
+  }
+  .library h1 {
+    margin-bottom: 22px;
+  }
   .covers {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    max-width: 960px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vh, 25px);
   }
-  .cover {
-    grid-column: span 2;
-  }
-  .four-cover {
-    grid-column: 2 / span 2;
+  .cover-art {
+    aspect-ratio: 2.15;
   }
   .cover-copy {
-    padding-bottom: 16px;
+    padding: 13px 18px 16px;
   }
   .cover-bottom {
-    margin-top: 14px;
-  }
-  .library {
-    padding-block: 22px;
-  }
-}
-@media (min-width: 1250px) {
-  .library {
-    width: min(1580px, 96%);
-  }
-  .covers {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(12px, 1.2vw, 21px);
-  }
-  .cover-copy {
-    padding-inline: clamp(12px, 1vw, 20px);
+    margin-top: 12px;
   }
   .cover h2 {
-    font-size: clamp(21px, 1.7vw, 29px);
+    font-size: clamp(22px, 1.7vw, 28px);
+  }
+}
+@media (min-width: 1020px) and (max-height: 820px) {
+  .library {
+    width: min(1000px, 94%);
+    padding-block: 12px;
+  }
+  .library h1 {
+    margin-bottom: 16px;
+    font-size: 32px;
+  }
+  .cover-art {
+    aspect-ratio: 2.35;
+  }
+  .cover-bottom {
+    margin-top: 10px;
+  }
+  .cover-copy {
+    padding: 10px 15px 14px;
+  }
+  .cover p {
+    margin-top: 4px;
+    font-size: 14px;
   }
   .cover-bottom strong {
-    min-width: clamp(78px, 6vw, 114px);
-  }
-  .cover-bottom span {
-    font-size: clamp(11px, 0.87vw, 14px);
+    min-height: 36px;
   }
 }

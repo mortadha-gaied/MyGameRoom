@@ -16,7 +16,7 @@ export function Lobby({
 }: {
   game: LobbyState
   c: LobbyActions
-  gameId?: 'four' | 'lava'
+  gameId?: 'four' | 'lava' | 'penalty'
 }) {
   const route = gameId ?? (game.higher ? 'higher' : 'digit')
   const [copied, setCopied] = useState('')

@@ -17,11 +17,13 @@
     "play": "Play",
     "open": "Play {{game}}",
     "page": "{{game}} · {{app}}",
-    "description": "Play Digit Duel, Fleet Clash, Higher or Lower, Four in a Row and Lava Rescue online or offline.",
+    "description": "Play Digit Duel, Fleet Clash, Higher or Lower, Four in a Row, Lava Rescue and Penalty Duel online or offline.",
     "four": "Four in a Row",
     "fourIntro": "Drop your tokens and line up four.",
     "lava": "Lava Rescue",
-    "lavaIntro": "Guess the word to save your pet."
+    "lavaIntro": "Guess the word to save your pet.",
+    "penalty": "Penalty Duel",
+    "penaltyIntro": "Pick your club and win the shootout."
   },
   "common": {
     "close": "Close",
@@ -616,6 +618,102 @@
       "jobs": "Professions",
       "movies": "Movies",
       "general": "General vocabulary"
+    }
+  },
+  "penaltyDuel": {
+    "tag": "One kick. Five targets. Read your rival.",
+    "choose": "Choose your club",
+    "practice": "Practice",
+    "trainer": "Coach",
+    "practiceHint": "Practice shooting and saving against a coach who picks at random. Your stats stay unchanged.",
+    "unranked": "Practice is excluded.",
+    "stadium": "Stadium",
+    "venues": {
+      "med": "Carthage Bay",
+      "euro": "Silver Arch Arena",
+      "night": "Midnight Champions",
+      "classic": "Old Clock Ground",
+      "sunset": "Amber Horizon"
+    },
+    "rival": "Opponent",
+    "yourClub": "Your club",
+    "field": "Outfield",
+    "keeper": "Keeper",
+    "search": "Find a club",
+    "country": "Country",
+    "all": "All countries",
+    "favorites": "Favorites",
+    "favorite": "Toggle favorite for {{team}}",
+    "empty": "No clubs match your filters.",
+    "pick": "Choose {{club}}",
+    "level": "AI difficulty",
+    "length": "Kicks per team",
+    "format": {
+      "3": "Quick · 3",
+      "5": "Classic · 5",
+      "10": "Extended · 10"
+    },
+    "single": "One shootout",
+    "versus": "VS",
+    "first": "{{name}} takes the first kick",
+    "skip": "Skip intro",
+    "sudden": "Sudden death",
+    "kick": "Kick {{n}}",
+    "series": "Series",
+    "perTeam": "{{n}} per team",
+    "goal": "GOAL!",
+    "saved": "SAVED!",
+    "shooting": "You shoot",
+    "defending": "You defend",
+    "aim": "Tap a target",
+    "sealed": "Locked in",
+    "playing": "Kick in progress",
+    "confirmShot": "Confirm shot",
+    "confirmSave": "Confirm save",
+    "dir": {
+      "tl": "Top left",
+      "tr": "Top right",
+      "center": "Center",
+      "bl": "Bottom left",
+      "br": "Bottom right"
+    },
+    "history": "Penalty history",
+    "order": "Team",
+    "shot": "Shot",
+    "dive": "Dive",
+    "noHistory": "No kicks yet.",
+    "taken": "Total kicks · {{n}}",
+    "shots": "Kicks taken",
+    "goals": "Goals",
+    "saves": "Saves",
+    "accuracy": "Shooting success",
+    "defense": "Save rate",
+    "clubs": "Choose clubs",
+    "invalid": "The choices could not be verified. This shootout won’t count.",
+    "private": "Keep the screen private until you confirm.",
+    "volume": "Stadium ambience",
+    "rules": {
+      "one": "Tap one of the five targets, then confirm. Both players see the goal from the kicker’s side.",
+      "two": "Choose in secret. If both picks match, the keeper saves. Every other shot scores. Swap roles after each kick.",
+      "three": "The first kicker is drawn at random and alternates in rematches. Win as soon as your lead is out of reach.",
+      "four": "Tied at the end? Take one kick each until a pair breaks the tie. Win two shootouts to take a best-of-three series."
+    },
+    "countries": {
+      "TN": "Tunisia",
+      "ES": "Spain",
+      "DE": "Germany",
+      "FR": "France",
+      "IT": "Italy",
+      "GB": "England",
+      "NL": "Netherlands",
+      "PT": "Portugal",
+      "EG": "Egypt",
+      "TR": "Türkiye"
+    },
+    "ads": {
+      "0": "DUEL ARENA",
+      "1": "KICKFORGE",
+      "2": "GOALWAVE"
     }
   }
 }

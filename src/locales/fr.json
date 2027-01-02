@@ -17,11 +17,13 @@
     "play": "Jouer",
     "open": "Jouer à {{game}}",
     "page": "{{game}} · {{app}}",
-    "description": "Joue à Duel de chiffres, Bataille navale, Plus ou moins, Quatre en ligne et SOS volcan, avec ou sans connexion.",
+    "description": "Joue à Duel de chiffres, Bataille navale, Plus ou moins, Quatre en ligne, SOS volcan et Duel de tirs au but, avec ou sans connexion.",
     "four": "Quatre en ligne",
     "fourIntro": "Fais tomber tes jetons et aligne-en quatre.",
     "lava": "SOS volcan",
-    "lavaIntro": "Trouve le mot et sauve ton compagnon."
+    "lavaIntro": "Trouve le mot et sauve ton compagnon.",
+    "penalty": "Duel de tirs au but",
+    "penaltyIntro": "Choisis ton club et gagne aux tirs au but."
   },
   "common": {
     "close": "Fermer",
@@ -616,6 +618,102 @@
       "jobs": "Métiers",
       "movies": "Films",
       "general": "Vocabulaire général"
+    }
+  },
+  "penaltyDuel": {
+    "tag": "Cinq cibles, un tir. Devine le choix adverse.",
+    "choose": "Choisis ton club",
+    "practice": "Entraînement",
+    "trainer": "Coach",
+    "practiceHint": "Entraîne-toi au tir et à l’arrêt face à un coach qui choisit au hasard. Tes stats restent inchangées.",
+    "unranked": "L’entraînement ne compte pas.",
+    "stadium": "Stade",
+    "venues": {
+      "med": "Baie de Carthage",
+      "euro": "Arène des Arches",
+      "night": "Nuit des champions",
+      "classic": "Stade de l’Horloge",
+      "sunset": "Horizon doré"
+    },
+    "rival": "Adversaire",
+    "yourClub": "Ton club",
+    "field": "Joueur",
+    "keeper": "Gardien",
+    "search": "Un club…",
+    "country": "Pays",
+    "all": "Tous",
+    "favorites": "Favoris",
+    "favorite": "Ajouter ou retirer {{team}} des favoris",
+    "empty": "Aucun club ne correspond à tes filtres.",
+    "pick": "Choisir {{club}}",
+    "level": "Niveau de l’IA",
+    "length": "Tirs par équipe",
+    "format": {
+      "3": "Express · 3",
+      "5": "Classique · 5",
+      "10": "Long · 10"
+    },
+    "single": "Une séance",
+    "versus": "VS",
+    "first": "{{name}} tire en premier",
+    "skip": "Passer l’intro",
+    "sudden": "Mort subite",
+    "kick": "Tir {{n}}",
+    "series": "Série",
+    "perTeam": "{{n}} par équipe",
+    "goal": "BUT !",
+    "saved": "ARRÊT !",
+    "shooting": "À toi de tirer",
+    "defending": "À toi de plonger",
+    "aim": "Choisis une cible",
+    "sealed": "Choix validé",
+    "playing": "Tir en cours",
+    "confirmShot": "Valider le tir",
+    "confirmSave": "Valider l’arrêt",
+    "dir": {
+      "tl": "En haut à gauche",
+      "tr": "En haut à droite",
+      "center": "Au centre",
+      "bl": "En bas à gauche",
+      "br": "En bas à droite"
+    },
+    "history": "Historique des tirs",
+    "order": "Équipe",
+    "shot": "Tir",
+    "dive": "Plongeon",
+    "noHistory": "Aucun tir pour le moment.",
+    "taken": "Total des tirs · {{n}}",
+    "shots": "Tirs effectués",
+    "goals": "Buts",
+    "saves": "Arrêts",
+    "accuracy": "Tirs réussis",
+    "defense": "Taux d’arrêts",
+    "clubs": "Changer de clubs",
+    "invalid": "Impossible de vérifier les choix. Cette séance ne compte pas.",
+    "private": "Garde ton choix secret jusqu’à la validation.",
+    "volume": "Ambiance du stade",
+    "rules": {
+      "one": "Touche une des cinq cibles et valide. Les deux joueurs voient le but du côté du tireur.",
+      "two": "Choisissez en secret. Même cible, le gardien arrête le tir. Sinon, c’est un but. Changez de rôle à chaque tir.",
+      "three": "Le premier tireur est tiré au sort, puis change à chaque revanche. Tu gagnes dès que l’écart devient impossible à rattraper.",
+      "four": "Égalité à la fin ? Tirez une fois chacun jusqu’à vous départager. Deux séances gagnées suffisent pour remporter une série de trois."
+    },
+    "countries": {
+      "TN": "Tunisie",
+      "ES": "Espagne",
+      "DE": "Allemagne",
+      "FR": "France",
+      "IT": "Italie",
+      "GB": "Angleterre",
+      "NL": "Pays-Bas",
+      "PT": "Portugal",
+      "EG": "Égypte",
+      "TR": "Turquie"
+    },
+    "ads": {
+      "0": "DUEL ARÈNE",
+      "1": "KICKFORGE",
+      "2": "GOALWAVE"
     }
   }
 }

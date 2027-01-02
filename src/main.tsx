@@ -11,6 +11,7 @@ import '@fontsource/press-start-2p/latin.css'
 import './styles.css'
 import './hub.css'
 import './arena.css'
+const Penalty = lazy(() => import('./penalty/Penalty'))
 const Lava = lazy(() => import('./lava/Lava'))
 const Four = lazy(() => import('./four/Four'))
 const Fleet = lazy(() => import('./fleet/Fleet'))
@@ -36,13 +37,17 @@ function App() {
     document
       .querySelector('link[rel=manifest]')
       ?.setAttribute('href', import.meta.env.BASE_URL + manifest)
-    document.title = ['fleet', 'digit', 'higher', 'four', 'lava'].includes(route)
+    document.title = ['fleet', 'digit', 'higher', 'four', 'lava', 'penalty'].includes(route)
       ? t('home.page', { game: t('home.' + route), app: t('home.title') })
       : t('home.title')
     document.querySelector('meta[name=description]')?.setAttribute('content', t('home.description'))
   }, [locale])
   return route === 'digit' || route === 'higher' ? (
     <Digit />
+  ) : route === 'penalty' ? (
+    <Suspense fallback={<div className="fleet-loading">{t('home.penalty')}</div>}>
+      <Penalty />
+    </Suspense>
   ) : route === 'lava' ? (
     <Suspense fallback={<div className="fleet-loading">{t('home.lava')}</div>}>
       <Lava />

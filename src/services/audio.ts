@@ -1,4 +1,5 @@
 let context: AudioContext | undefined
+export const audioContext = () => context
 export function unlock() {
   if (!window.AudioContext) return
   try {
